@@ -88,3 +88,41 @@
 @media (max-width: 600px) {
   #proceso .proceso-contenido { padding: 1rem; }
 }
+
+/* SM-WEB-FINAL-2026-002 — composición del hero; marca y animaciones intactas. */
+#inicio.hero-parallax .hero-layout {
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  padding-block: clamp(3.5rem, 6vw, 5rem);
+}
+#inicio .hero-copy {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-color: rgb(255 255 255 / 35%);
+  box-shadow: 0 10px 30px rgb(3 15 35 / 14%);
+}
+#inicio .hero-copy h1 { margin-bottom: 1.25rem; }
+#inicio .hero-copy p { margin-bottom: 1.5rem; }
+#inicio .hero-visual {
+  padding: .5rem;
+  border-color: rgb(255 255 255 / 45%);
+  box-shadow: 0 10px 30px rgb(3 15 35 / 14%);
+}
+#inicio .hero-actions .btn-primary:focus-visible,
+#inicio .hero-skip:focus-visible {
+  outline: 3px solid #f0c35b;
+  outline-offset: 4px;
+}
+@media (max-width: 900px) {
+  #inicio.hero-parallax .hero-layout {
+    gap: 1.5rem;
+    padding-block: 2.5rem 5rem;
+  }
+}
+@media (max-width: 600px) {
+  #inicio .hero-copy { padding: 1.25rem; }
+  #inicio .hero-visual { padding: .375rem; }
+  #inicio .hero-actions .btn-primary { width: 100%; text-align: center; }
+}
+@media (forced-colors: active) {
+  #inicio .hero-actions .btn-primary:focus-visible,
+  #inicio .hero-skip:focus-visible { outline-color: Highlight; }
+}
