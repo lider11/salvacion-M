@@ -583,3 +583,46 @@ p { margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
   #proceso .proceso-cta { transition: background-color 160ms ease; }
 }
+
+/* SM-WEB-FINAL-2026-001 — cabecera: mejora aislada, sin tocar marca ni hero. */
+.site-header {
+  background: linear-gradient(105deg, #091c2d, #102a43 65%, #163b53);
+  border-bottom-color: #086c72;
+}
+.site-header nav ul { gap: .25rem .65rem; }
+.site-header nav a {
+  padding-inline: .75rem;
+  border-radius: .45rem;
+}
+.site-header nav a:hover { background: rgb(255 255 255 / 8%); }
+.site-header nav a:focus-visible,
+.site-header .menu-toggle:focus-visible,
+.site-header .logo:focus-visible {
+  outline: 3px solid #f0c35b;
+  outline-offset: 3px;
+}
+.site-header nav a[href="#contacto"] {
+  background: #f0c35b;
+  color: #102a43;
+  font-weight: 750;
+}
+.site-header nav a[href="#contacto"]:hover,
+.site-header nav a[href="#contacto"]:focus-visible {
+  background: #ffda85;
+  color: #091c2d;
+}
+@media (max-width: 900px) {
+  .site-header nav ul { gap: .25rem; }
+}
+@media (max-width: 600px) {
+  .site-header nav:not([hidden]) {
+    padding-block: .5rem;
+    border-top: 1px solid rgb(255 255 255 / 25%);
+  }
+  .site-header nav a { min-height: 48px; }
+  .site-header nav a[href="#contacto"] { margin-top: .35rem; }
+}
+@media (forced-colors: active) {
+  .site-header nav a[href="#contacto"] { border: 1px solid ButtonText; }
+  .site-header :focus-visible { outline-color: Highlight; }
+}
