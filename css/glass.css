@@ -126,3 +126,52 @@
   #inicio .hero-actions .btn-primary:focus-visible,
   #inicio .hero-skip:focus-visible { outline-color: Highlight; }
 }
+
+/* SM-WEB-FINAL-2026-003 — servicios: refinamiento visual aislado. */
+#servicios .servicios-grid { gap: clamp(.85rem, 2vw, 1.25rem); }
+#servicios .servicio {
+  background: #f5f9fc;
+  border: 1px solid #d8e5ec;
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgb(3 15 35 / 12%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+#servicios .servicio-enlace {
+  min-height: 112px;
+  height: 100%;
+}
+#servicios .servicio-icono {
+  background: #e4f1f3;
+  color: #086c72;
+  box-shadow: none;
+}
+#servicios .servicio-flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e4f1f3;
+  color: #086c72;
+}
+#servicios .servicio-enlace:hover,
+#servicios .servicio-enlace:focus-visible { background: #eaf3f6; }
+#servicios .servicio-enlace:focus-visible {
+  outline: 3px solid #086c72;
+  outline-offset: -5px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #servicios .servicio-enlace { transition: background-color 180ms ease; }
+  #servicios .servicio-flecha { transition: transform 180ms ease; }
+  #servicios .servicio-enlace:hover .servicio-flecha { transform: translateX(3px); }
+}
+@media (max-width: 600px) {
+  #servicios .servicio-enlace { min-height: 100px; gap: .65rem; }
+  #servicios .servicio-flecha { width: 28px; height: 28px; font-size: 1.25rem; }
+}
+@media (forced-colors: active) {
+  #servicios .servicio { border-color: CanvasText; }
+  #servicios .servicio-enlace:focus-visible { outline-color: Highlight; }
+}
