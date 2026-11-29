@@ -429,3 +429,61 @@
   #contacto .contacto-autorizacion { border-color: CanvasText; }
   #contacto .contacto-opcion:has(:checked) { border-color: Highlight; }
 }
+
+/* SM-WEB-FINAL-2026-007 — cierre institucional; canales y logotipo intactos. */
+.site-footer {
+  background: #091c2d;
+  border-top: 3px solid #086c72;
+  padding-block: clamp(2.5rem, 5vw, 4rem) 1.5rem;
+}
+.site-footer .footer-grid {
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin-bottom: 0;
+}
+.site-footer .footer-links,
+.site-footer .footer-contact { min-width: 0; }
+.site-footer .footer-links h2,
+.site-footer .footer-contact h2 {
+  padding-bottom: .65rem;
+  border-bottom: 1px solid #365267;
+  color: #f0c35b;
+}
+.site-footer .footer-links ul { gap: .15rem; }
+.site-footer .footer-links a,
+.site-footer .footer-contact a,
+.site-footer .footer-legal a { overflow-wrap: anywhere; }
+.site-footer .footer-legal a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.site-footer .footer-social a,
+.site-footer .footer-legal a {
+  min-width: 44px;
+  min-height: 44px;
+}
+.site-footer .footer-legal a { display: inline-flex; align-items: center; }
+.site-footer a:focus-visible {
+  outline: 3px solid #f0c35b;
+  outline-offset: 3px;
+}
+.site-footer .footer-disclaimer {
+  margin-top: 2rem;
+  border: 1px solid #365267;
+  border-left: 4px solid #f0c35b;
+  border-radius: .65rem;
+  background: #102a43;
+}
+.site-footer .footer-bottom { gap: .75rem 1.5rem; }
+.site-footer .footer-bottom > * { min-width: 0; }
+@media (max-width: 600px) {
+  .site-footer .footer-grid { gap: 1.5rem; }
+  .site-footer .footer-disclaimer { margin-top: 1.5rem; padding: 1rem; }
+  .site-footer .footer-bottom { gap: .5rem; }
+}
+@media (forced-colors: active) {
+  .site-footer { border-top-color: CanvasText; }
+  .site-footer .footer-links h2,
+  .site-footer .footer-contact h2,
+  .site-footer .footer-disclaimer { border-color: CanvasText; }
+  .site-footer a:focus-visible { outline-color: Highlight; }
+}
