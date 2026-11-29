@@ -59,19 +59,23 @@
 #contacto > .container > h2,
 #contacto .contacto-intro,
 #contacto > .container > .contacto-aviso { color: #fff; }
-.contacto-form { padding: clamp(1rem, 3vw, 2rem); }
+.contacto-form { padding: clamp(1.15rem, 3vw, 2rem); }
 .contacto-datos,
-.contacto-servicios { background: rgb(255 255 255 / 72%); }
+.contacto-servicios { background: rgb(255 255 255 / 88%); }
 @supports ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
   .hero-copy,
   .hero-visual,
   #servicios .servicio,
   #nosotros .nosotros-conceptos,
-  #proceso .proceso-contenido,
-  .contacto-form {
+  #proceso .proceso-contenido {
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     background: rgb(242 247 255 / 88%);
+  }
+  .contacto-form {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    background: rgb(255 255 255 / 94%);
   }
   .hero-copy { background: rgb(9 28 45 / 82%); }
   .hero-visual { background: rgb(255 255 255 / 22%); }
@@ -82,7 +86,7 @@
   #servicios .servicio,
   #nosotros .nosotros-conceptos,
   #proceso .proceso-contenido,
-  .contacto-form { backdrop-filter: none; -webkit-backdrop-filter: none; background: #e9f1f8; }
+  .contacto-form { backdrop-filter: none; -webkit-backdrop-filter: none; background: #fff; }
   .hero-copy { background: #142e4b; }
 }
 @media (max-width: 600px) {
