@@ -13,6 +13,7 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Salvación M | Orientación en salud">
     <meta property="og:locale" content="es_CO">
+    <meta property="og:description" content="Orientación sobre barreras de acceso a la salud en Colombia. Consulta inicial gratuita, sin garantía de resultados.">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/glass.css">
     <script src="./js/social.js" defer></script>
@@ -49,7 +50,7 @@
         <section id="inicio" class="hero hero-parallax" data-hero-parallax>
             <div class="hero-parallax-stage">
                 <div class="hero-parallax-media" aria-hidden="true">
-                    <img src="./assets/hero-medicamento.jpg" alt="" width="1280" height="720" decoding="async">
+                    <img src="./assets/hero-medicamento-1280.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
                 </div>
                 <div class="hero-parallax-veil" aria-hidden="true"></div>
                 <div class="container hero-layout">
@@ -65,7 +66,9 @@
                         </div>
                     </div>
                     <figure class="hero-visual">
-                        <img src="./assets/hero-acompanamiento.jpg"
+                        <img src="./assets/hero-acompanamiento-1280.webp"
+                            srcset="./assets/hero-acompanamiento-640.webp 640w, ./assets/hero-acompanamiento-1280.webp 1280w"
+                            sizes="(max-width: 900px) calc(100vw - 4rem), 40vw"
                             alt="Una persona y su familia conversan con una guía de orientación sobre opciones de acceso a la salud."
                             width="1280" height="720" fetchpriority="high" decoding="async">
                     </figure>
@@ -83,8 +86,7 @@
                 </header>
                 <div class="servicios-grid">
                     <article class="servicio">
-                        <a class="servicio-enlace" href="#contacto"
-                            aria-label="Solicitar orientación sobre negación de servicios">
+                        <a class="servicio-enlace" href="#contacto" data-servicio="negacion">
                             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="32"
                                     height="32" fill="none" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -99,8 +101,7 @@
                         </a>
                     </article>
                     <article class="servicio">
-                        <a class="servicio-enlace" href="#contacto"
-                            aria-label="Solicitar orientación sobre medicamentos">
+                        <a class="servicio-enlace" href="#contacto" data-servicio="medicamentos">
                             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="32"
                                     height="32" fill="none" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -115,8 +116,7 @@
                         </a>
                     </article>
                     <article class="servicio">
-                        <a class="servicio-enlace" href="#contacto"
-                            aria-label="Solicitar orientación sobre citas médicas">
+                        <a class="servicio-enlace" href="#contacto" data-servicio="citas">
                             <span class="servicio-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="32"
                                     height="32" fill="none" stroke="currentColor" stroke-width="1.7"
                                     stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -242,13 +242,9 @@
                 <p class="contacto-intro">Cuéntanos tu situación. La consulta inicial es gratuita.</p>
                 <p class="contacto-aviso" id="contacto-privacidad">No incluyas historias clínicas, diagnósticos
                     ni documentos médicos en esta solicitud inicial.</p>
-                <p class="contacto-bloqueo" id="contacto-disponibilidad"><strong>Vista previa: envío no
-                        disponible.</strong> La recepción segura y la política de tratamiento de datos están
-                    pendientes de verificación. Usa solo datos ficticios; no incluyas datos personales ni
-                    información médica sensible.</p>
 
                 <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="true"
-                    aria-describedby="contacto-disponibilidad contacto-privacidad" novalidate autocomplete="off">
+                    aria-describedby="contacto-privacidad" novalidate autocomplete="off">
                     <p class="contacto-requeridos">Los campos con <span aria-hidden="true">*</span> son
                         obligatorios.
                     </p>
@@ -362,8 +358,7 @@
                     </div>
                     <div class="contacto-acciones">
                         <button class="contacto-revisar" type="button" hidden>Revisar mi solicitud</button>
-                        <button class="contacto-enviar" type="submit" disabled hidden
-                            aria-describedby="contacto-disponibilidad">Enviar solicitud</button>
+                        <button class="contacto-enviar" type="submit" disabled hidden>Enviar solicitud</button>
                     </div>
                     <p id="contacto-estado" class="contacto-estado" role="status" aria-atomic="true" hidden></p>
                     <noscript>
@@ -388,7 +383,7 @@
                     </div>
                     <p>Orientación y acompañamiento frente a dificultades de acceso al sistema de salud colombiano.
                     </p>
-                    <nav class="footer-social" data-social-links aria-label="Redes sociales">
+                    <nav class="footer-social" data-social-links aria-label="Redes sociales" hidden>
                         <ul></ul>
                     </nav>
                 </section>
@@ -407,14 +402,7 @@
 
                 <section class="footer-contact" aria-labelledby="footer-contact-title">
                     <h2 id="footer-contact-title">Contáctanos</h2>
-                    <address>
-                        <p><span class="footer-contact-label">Dirección</span><br>Carrera 44B No. 53B-35,
-                            Barranquilla, Atlántico, Colombia.</p>
-                        <p><span class="footer-contact-label">Teléfono</span><br><a
-                                href="tel:+573004218699">+57&nbsp;300&nbsp;421&nbsp;8699</a></p>
-                        <p><span class="footer-contact-label">Correo electrónico</span><br><a
-                                href="mailto:info@salvacionm.com">info@salvacionm.com</a></p>
-                    </address>
+                    <p>Los canales de atención están pendientes de confirmación. El formulario permite revisar campos; todavía no recibe solicitudes.</p>
                 </section>
             </div>
 

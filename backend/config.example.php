@@ -17,5 +17,8 @@ return [
     'allowed_origins' => [
         'https://CAMBIAR_DOMINIO',
     ],
+    // Activar solo después de aprobar la política, migrar y probar el CRM.
+    'public_intake_enabled' => false,
+    'public_privacy_approved' => false,
     'rate_limit_per_hour' => 5,
 ];

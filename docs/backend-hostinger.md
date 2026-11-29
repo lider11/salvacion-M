@@ -93,3 +93,20 @@ Para preparar manualmente SQLite en desarrollo, crea una configuración privada 
 - Revisión de solicitudes: directamente por el responsable del proyecto; no implica que exista CRM, acceso de operador ni notificaciones.
 - Conservación y eliminación: el responsable desea decidirlas personalmente. Falta documentar un criterio de necesidad, plazo o evento de cierre y procedimiento de eliminación; no se interpreta como conservación indefinida aprobada.
 - El formulario conserva su vista previa. El teléfono sigue opcional: antes de activar un flujo de llamadas se debe resolver esa coherencia con los campos y la validación.
+
+## 2026-11-29 — Preparación de recepción pública de contacto mínimo
+
+La política candidata 0.6 y los interruptores de recepción se encuentran en la rama de trabajo. No se ha autorizado la entrada en vigor ni el despliegue. Este apartado actualiza las instrucciones anteriores únicamente para la modalidad pública de contacto mínimo.
+
+### Configuración y activación
+
+1. Respaldar el alojamiento y la base de datos; comparar las versiones de los archivos desplegados y la rama. No reemplazar el portal operativo ni el CRM sin comprobar diferencias y preparar reversión.
+2. Verificar PHP 8.2+, mbstring, PDO MySQL, HTTPS, secretos fuera del directorio público, origen exacto y defensa contra abuso en el alojamiento.
+3. Aplicar la migración aditiva de request_idempotency en staging y verificar los permisos runtime necesarios de SELECT, INSERT, UPDATE y DELETE sobre las tres tablas de solicitudes, idempotencia y límites. No eliminar tablas ni regenerar claves existentes.
+4. Mantener public_intake_enabled y public_privacy_approved en false en la configuración privada mientras se revisa la política. Confirmar canales, encargados, ubicaciones, cookies, procedimiento de conservación y eliminación, y compatibilidad del CRM con contacto-general.
+5. Solo después de aprobación jurídica expresa, publicar la versión final de privacidad con fecha de vigencia, identificador salvacion-contacto-v1 y marcador meta name="salvacion-approved-privacy" content="salvacion-contacto-v1". Coordinar privacy_notice_version con ese identificador. El marcador no está presente en la candidata 0.6.
+6. En staging aislado, habilitar exclusivamente con autorización y datos sintéticos. La consulta GET /api/requests.php?availability=1 devuelve únicamente disponibilidad y versión; POST sin habilitación debe rechazarse. Verificar que el POST público acepta contacto-general y descripción vacía, exige autorización e Idempotency-Key, rechaza categoría sensible y descripción libre, y devuelve 201 con UUID tras commit.
+7. Comprobar un envío sintético y su repetición con la misma clave y payload; verificar un solo registro y el mismo UUID en MySQL y en el CRM. No repetir si el resultado es ambiguo antes de consultar la persistencia. Comprobar rechazo de origen ajeno, versión errónea, consentimiento ausente y clave reutilizada con payload distinto. Verificar acceso autorizado al CRM y que no se disparen notificaciones a destinatarios reales.
+8. Desactivar inmediatamente public_intake_enabled tras las pruebas. Para producción se requiere autorización expresa, reconciliación de versiones, evidencia de las pruebas y aprobación de la política. Si hay defecto, dejar ambos interruptores en false y restaurar solo los archivos afectados desde el respaldo verificado.
+
+No guardar credenciales, configuración real, registros personales ni capturas de datos en GitHub. No se ejecutaron estas pruebas en Hostinger durante esta intervención.

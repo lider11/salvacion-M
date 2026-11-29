@@ -46,14 +46,139 @@
   syncViewport();
 })();
 
+// Sprint 2: Preselección automática del servicio y autocompletado de asunto/mensaje
+(() => {
+  const servicesSection = document.getElementById('servicios');
+  const contactSection = document.getElementById('contacto');
+  const nameInput = document.getElementById('contacto-nombre');
+  const subjectInput = document.getElementById('contacto-asunto'); // Opcional
+  const messageInput = document.getElementById('contacto-descripcion');
+
+  if (!contactSection) return;
+
+  // Mapa de textos predefinidos según el atributo data-servicio
+  const SERVICE_TEMPLATES = {
+    negacion: { message: 'Hola, necesito orientación porque me han negado un servicio o procedimiento de salud.' },
+    medicamentos: { message: 'Hola, necesito orientación por retrasos o falta de entrega de medicamentos.' },
+    citas: { message: 'Hola, necesito orientación por demoras en citas médicas o autorizaciones.' },
+    incapacidades: { message: 'Hola, necesito orientación sobre incapacidades y prestaciones.' },
+    'eps-ips': { message: 'Hola, necesito orientación por dificultades para acceder a la atención en mi EPS o IPS.' },
+    reclamacion: { message: 'Hola, necesito orientación sobre los canales disponibles para presentar una reclamación.' }
+  };
+  const generatedValues = new WeakMap();
+  let focusTimer;
+  messageInput?.form?.addEventListener('reset', () => generatedValues.delete(messageInput));
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /**
+   * Actualiza un campo solo si está vacío o si su contenido actual fue autogenerado.
+   */
+  const applyTemplateToField = (field, text) => {
+    if (!field || !text) return;
+
+    const isEmpty = field.value.trim() === '';
+    const isAutofilled = field.value === generatedValues.get(field);
+
+    if (isEmpty || isAutofilled) {
+      field.value = text;
+      generatedValues.set(field, text);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+
+  const selectServiceAndScroll = (serviceValue, updateHistory = true) => {
+    if (!serviceValue) return false;
+
+    const radio = contactSection.querySelector(
+      `input[name="servicio"][value="${CSS.escape(serviceValue)}"]`
+    );
+    if (!radio || radio.disabled) return false;
+
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+
+    if (updateHistory && window.location.hash !== '#contacto') {
+      window.history.pushState(null, '', '#contacto');
+    }
+
+    contactSection.scrollIntoView({
+      behavior: reducedMotion.matches ? 'instant' : 'smooth',
+      block: 'start'
+    });
+
+    const optionCard = radio.closest('.contacto-opcion');
+    if (!reducedMotion.matches && optionCard?.animate) {
+      optionCard.animate(
+        [
+          { boxShadow: '0 0 0 0 rgb(8 108 114 / 0%)' },
+          { boxShadow: '0 0 0 4px rgb(8 108 114 / 35%)', offset: 0.35 },
+          { boxShadow: '0 0 0 0 rgb(8 108 114 / 0%)' }
+        ],
+        { duration: 1100, easing: 'ease-out' }
+      );
+    }
+
+    window.setTimeout(() => {
+      (nameInput || radio).focus({ preventScroll: true });
+    }, reducedMotion.matches ? 0 : 450);
+
+    return true;
+  };
+
+  // 1. Delegación de eventos en #servicios
+  servicesSection?.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    const link = event.target.closest('.servicio-enlace[data-servicio]');
+    if (!link) return;
+
+    if (selectServiceAndScroll(link.dataset.servicio)) {
+      event.preventDefault();
+    }
+  });
+
+  // 2. Única fuente de verdad para sincronizar plantilla al cambiar el radio
+  contactSection.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.matches('input[name="servicio"]') && target.checked && !target.disabled) {
+      const template = Object.hasOwn(SERVICE_TEMPLATES, target.value)
+        ? SERVICE_TEMPLATES[target.value]
+        : null;
+
+      if (template) {
+        applyTemplateToField(subjectInput, template.subject);
+        applyTemplateToField(messageInput, template.message);
+      }
+    }
+  });
+  // 3. Soporte inicial si la URL trae ?servicio=valor
+  const initialService = new URLSearchParams(window.location.search).get('servicio');
+  if (initialService) {
+    selectServiceAndScroll(initialService, false);
+  }
+})();
+
 // El servidor local habilita pruebas; el HTML público conserva la vista previa.
 (() => {
   const form = document.getElementById('orientacion-form');
   if (!form) return;
   const localVersion = document.querySelector('meta[name="salvacion-local-privacy"]')?.content;
   const local = Boolean(localVersion) && ['127.0.0.1', 'localhost'].includes(location.hostname);
+  let publicVersion = null;
   const submit = form.querySelector('.contacto-enviar');
   let sending = false;
+  let pendingPayload;
+  let pendingKey;
   const review = form.querySelector('.contacto-revisar');
   const summary = document.getElementById('contacto-errores');
   const list = summary.querySelector('ul');
@@ -108,18 +233,18 @@
     const city = fields.ciudad.value.trim();
     show('ciudad', city && (city.length < 2 || city.length > 100 || !textCharacters.test(city) || !/\p{L}/u.test(city))
       ? 'Ciudad o municipio: escribe hasta 100 caracteres con letras, espacios, apóstrofos o guiones.' : '', [fields.ciudad]);
-    show('servicio', radios.some(radio => radio.checked) ? '' : 'Servicio solicitado: selecciona una de las seis opciones.', radios);
+    show('servicio', publicVersion || radios.some(radio => radio.checked) ? '' : 'Servicio solicitado: selecciona una de las seis opciones.', radios);
     const description = fields.descripcion.value.trim();
-    show('descripcion', description.length < 20 || description.length > 1000
+    show('descripcion', !publicVersion && (description.length < 20 || description.length > 1000)
       ? 'Descripción: escribe entre 20 y 1000 caracteres, sin información médica sensible.' : '', [fields.descripcion]);
     show('consentimiento', fields.avisoLeido.checked
-      ? '' : 'Confirma que consultaste el aviso de privacidad en borrador.', [fields.avisoLeido]);
+      ? '' : (publicVersion ? 'Autoriza el tratamiento para gestionar tu solicitud.' : 'Confirma que consultaste el aviso de privacidad en borrador.'), [fields.avisoLeido]);
     summary.hidden = errors === 0;
     status.hidden = false;
     status.className = `contacto-estado${errors ? ' is-error' : ' is-info'}`;
     status.textContent = errors
       ? 'Hay campos por corregir. No se envió ni se guardó ninguna solicitud.'
-      : 'Revisión local completada. No se envió ni se guardó ninguna solicitud; la casilla solo confirma que consultaste un aviso en borrador.';
+      : (publicVersion ? 'Datos revisados. Todavía no se ha enviado la solicitud.' : 'Revisión local completada. No se envió ni se guardó ninguna solicitud; la casilla solo confirma que consultaste un aviso en borrador.');
     if (focusSummary && errors) summary.focus();
     return errors === 0;
   }
@@ -129,8 +254,42 @@
     submit.hidden = false;
     submit.disabled = false;
     submit.textContent = 'Enviar prueba local';
-    document.getElementById('contacto-disponibilidad').textContent = 'Pruebas locales: el envío guarda en una base SQLite de este equipo. Usa exclusivamente datos ficticios.';
     document.getElementById('contacto-politica-estado').textContent = 'La casilla confirma una prueba con datos ficticios. No constituye aprobación del aviso para recibir datos reales.';
+  }
+  if (!local && location.protocol === 'https:' && window.isSecureContext && typeof crypto.randomUUID === 'function') {
+    const availabilityController = new AbortController();
+    const availabilityTimeout = setTimeout(() => availabilityController.abort(), 5000);
+    fetch('/api/requests.php?availability=1', { credentials: 'same-origin', cache: 'no-store', signal: availabilityController.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => {
+        if (result?.enabled !== true || result.privacy_version !== 'salvacion-contacto-v1') return;
+        const consentLabel = fields.avisoLeido.closest('label').querySelector('span');
+        const link = document.createElement('a');
+        link.href = './privacidad.html';
+        link.textContent = 'Política de Tratamiento de Datos Personales';
+        consentLabel.replaceChildren('Autorizo a Daniel Enrique Vergel González Rubio, operador de Salvación M, a tratar mis datos de contacto para gestionar mi solicitud y contactarme. He consultado la ', link, ' y conozco mis derechos, que puedo ejercer en info@salvacionm.com. No debo suministrar datos sensibles.');
+        fields.avisoLeido.checked = false;
+        const serviceGroup = form.querySelector('.contacto-servicios');
+        serviceGroup.hidden = true;
+        serviceGroup.disabled = true;
+        radios.forEach(radio => { radio.checked = false; radio.disabled = true; });
+        fields.descripcion.value = '';
+        fields.descripcion.disabled = true;
+        fields.descripcion.closest('.contacto-campo').hidden = true;
+        document.getElementById('contacto-politica-estado').textContent = 'Esta solicitud inicial solo recoge datos de contacto. No incluyas información médica.';
+        const footerContact = document.querySelector('.footer-contact p');
+        if (footerContact) footerContact.textContent = 'Puedes solicitar que nos pongamos en contacto contigo mediante el formulario.';
+        const intro = document.querySelector('#contacto .contacto-intro');
+        if (intro) intro.textContent = 'Déjanos tus datos de contacto. La consulta inicial es gratuita.';
+        publicVersion = result.privacy_version;
+        form.dataset.previewOnly = 'false';
+        submit.hidden = false;
+        submit.disabled = false;
+        submit.textContent = 'Enviar solicitud';
+        summary.hidden = true;
+        status.hidden = true;
+        reviewed = false;
+      }).catch(() => {}).finally(() => clearTimeout(availabilityTimeout));
   }
   review.hidden = false;
   review.addEventListener('click', () => {
@@ -144,7 +303,7 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
-    if (!local) {
+    if (!local && !publicVersion) {
       status.hidden = false;
       status.textContent = 'Envío bloqueado. La recepción segura y la política de datos no están verificadas. No se ha enviado ninguna solicitud.';
       return;
@@ -152,43 +311,60 @@
     reviewed = true;
     if (!validate(true)) return;
     const payload = Object.fromEntries(['nombre', 'email', 'telefono', 'ciudad', 'descripcion'].map(key => [key, fields[key].value.trim()]));
-    payload.servicio = form.querySelector('input[name="servicio"]:checked').value;
+    payload.servicio = publicVersion ? 'contacto-general' : form.querySelector('input[name="servicio"]:checked').value;
+    if (publicVersion) payload.descripcion = '';
     payload.consentimiento = fields.avisoLeido.checked;
-    payload.privacy_version = localVersion;
+    payload.privacy_version = publicVersion || localVersion;
+    const serialized = JSON.stringify(payload);
+    if (serialized !== pendingPayload) {
+      pendingPayload = serialized;
+      pendingKey = crypto.randomUUID();
+    }
     sending = true;
     const editable = [...form.querySelectorAll('input, textarea')].map(control => [control, control.disabled]);
     editable.forEach(([control]) => { control.disabled = true; });
     submit.disabled = true;
     review.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    status.textContent = 'Guardando prueba local…';
+    status.textContent = publicVersion ? 'Enviando solicitud…' : 'Guardando prueba local…';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch('/api/requests.php', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin', body: JSON.stringify(payload), signal: controller.signal
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': pendingKey },
+        credentials: 'same-origin', body: serialized, signal: controller.signal
       });
       const result = await response.json();
       if (response.status === 201 && result.ok === true && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.id)) {
         form.reset();
+        pendingPayload = undefined;
+        pendingKey = undefined;
         reviewed = false;
         status.className = 'contacto-estado is-ok';
-        status.textContent = `Prueba guardada en este equipo. Identificador: ${result.id}. No se enviaron correos ni notificaciones.`;
+        status.textContent = publicVersion ? `Solicitud registrada. Identificador: ${result.id}. Esto no implica aceptación del caso.` : `Prueba guardada en este equipo. Identificador: ${result.id}. No se enviaron correos ni notificaciones.`;
       } else {
         status.className = 'contacto-estado is-error';
         const messages = {
+          409: 'La clave del envío corresponde a datos distintos. Comprueba el registro local antes de repetir.',
           422: 'El servidor rechazó los datos o la versión de prueba. Revisa los campos.',
           429: 'Alcanzaste el límite de pruebas con este correo. Espera a la siguiente hora o usa otro correo ficticio.',
           403: 'El origen de la página no está autorizado. Abre la dirección indicada al iniciar el servidor.',
           500: 'No se pudo guardar la solicitud. Tus campos se conservan.',
           503: 'La configuración local no está disponible. Revisa el servidor.'
         };
+        if (publicVersion) {
+          messages[403] = 'El origen no está autorizado.';
+          messages[409] = 'El envío anterior no coincide. Consulta antes de repetir.';
+          messages[422] = 'El servidor rechazó los datos o la autorización. Revisa la información.';
+          messages[429] = 'Límite de solicitudes alcanzado. Intenta más tarde.';
+          messages[503] = 'La recepción no está disponible. No se confirmó el guardado.';
+          messages[500] = 'No se pudo confirmar el registro. Conservamos los campos.';
+        }
         status.textContent = messages[response.status] || 'No se pudo confirmar el guardado. No reenvíes automáticamente; comprueba el registro local.';
       }
     } catch {
       status.className = 'contacto-estado is-error';
-      status.textContent = 'No se pudo confirmar el guardado. La conexión o la respuesta falló; podría haberse guardado. Conservamos los campos. Comprueba el registro local antes de repetir.';
+      status.textContent = publicVersion ? 'No se pudo confirmar el guardado. La solicitud podría haberse registrado. Conservamos los campos y la clave del envío; no cambies los datos si necesitas reintentar.' : 'No se pudo confirmar el guardado. La conexión o la respuesta falló; podría haberse guardado. Conservamos los campos. Comprueba el registro local antes de repetir.';
     } finally {
       clearTimeout(timeout);
       sending = false;
@@ -209,7 +385,7 @@
 
   // Dissolve cinematográfico: hold breve + crossfade lento (sin shatter).
   const HOLD_MS = 400;
-  const FADE_MS = 2600;
+  const FADE_MS = 5200;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let holdTimer = 0;
   let fadeTimer = 0;

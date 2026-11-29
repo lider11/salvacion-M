@@ -236,3 +236,39 @@
 **Decisión histórica:** línea limpia en `reinicio-2026-desde-cero` preservando historial de `main`. Motivó el corte con artefactos operativos previos.
 
 **Nota 2026-11-11:** esa rama queda histórica tras la unificación; el trabajo activo vuelve a `main` con proceso simplificado.
+
+## 2026-11-29 — Perfeccionamiento visual y auditoría de lanzamiento SM-WEB-FINAL-2026-001/008
+
+**Rama:** feat/pulido-web-cabecera-20261128. **SHA auditado:** 85c6b654c89d6b9b9798fb39930685eb8ec491a9. PR #23 en borrador.
+
+**Implementación:** siete intervenciones visuales; cabecera, hero, servicios, nosotros, ruta de acompañamiento 05B, formulario y pie. Comparación contra fd45d0d04731e85c883184b55565bfeeb2f483d4: únicamente css/style.css y css/glass.css (447 adiciones, 5 eliminaciones). HTML, JS, logo y API no modificados. 
+
+**Auditoría estática:** HTML conserva noindex y preview-only; privacidad 0.2 contiene campos pendientes. Usuario informa formulario operativo en Hostinger; no se acredita correspondencia con GitHub. HTML local aportado anteriormente referencia WebP y data-servicio ausentes de la rama. Introducción JS espera load sin fallback de error o timeout cuando foto no está completa. API contiene comprobación de origen, validación, consultas preparadas, límite y transacción; no se verificó ejecución real en este ciclo.
+
+**Estado:** siete intervenciones implementadas, auditoría estática iniciada. Pruebas visuales, WCAG, rendimiento, CI, CRM, scheduler, idempotencia, reconciliación Hostinger y publicación NOT_RUN/NO_ACREDITADO. No modificar producción sin autorización. No publicar HTML de preview encima de formulario operativo. G3 no acreditado; existe divergencia entre instrucciones actuales del proyecto y retiro global documentado el 15 de noviembre, pendiente de armonización.
+
+## 2026-11-29 — Preparación de activación del formulario y privacidad 0.3
+
+**Decisión del titular:** ratifica que G3 no se utiliza como mecanismo de aprobación; prevalece la evaluación proporcional de funcionalidades, sin perjuicio de los controles de seguridad, privacidad y autorización de despliegue.
+
+**Datos aportados:** responsable declarado Salvación M; correo para derechos info@salvacionm.com; conservación propuesta 30 días posteriores al cierre, con excepciones legales documentadas. Identificación legal no aportada. Privacidad 0.3 actualizada en c466568cc684d0277927f51852d35d40849d7f6c. No aprobada ni vigente.
+
+**Activación pendiente:** el JS de la rama habilita envío únicamente local; el titular informa que Hostinger ya tiene formulario operativo. No sobrescribir HTML ni JS de Hostinger; recuperar versión desplegada sin secretos y reconciliar antes de activar. Categorías y texto libre podrían revelar datos sensibles: resolver obligatoriedad y autorización específica o minimización antes de uso público. No se programó eliminación automática ni se realizaron POST reales. No se modificó producción.
+
+## 2026-11-29 — Reconciliación de memoria local del 21 y 28 de noviembre
+
+**Fuente:** memoria local aportada por el titular. Se conserva el original fuera del repositorio público. Los resultados siguientes son históricos declarados en dicha memoria, no pruebas repetidas en esta sesión.
+
+**21 de noviembre:** desvanecimiento del hero ampliado a 5200 ms y comentario CSS reparado; Chromium confirmó duración, omisión y movimiento reducido. Preselección de servicios y plantillas de descripción probadas en Chromium, conservando edición del usuario. Retirada del cuadro de disponibilidad y de referencias asociadas, manteniendo bloqueo público. Onda dorada de 650 ms completada antes de desplazamiento, con prueba Chromium. Cambios locales no reconciliados en su totalidad con la rama.
+
+**28 de noviembre — auditoría local:** idempotencia opcional mediante UUID y reserva transaccional, imágenes WebP, mejoras de accesibilidad, protección de rutas y cabeceras. Memoria reporta 61 pruebas SQLite, 64 MySQL aislado, 38 Chromium, 13 rutas y cinco cabeceras Apache aprobadas; preselección y ausencia de desbordamiento en siete anchuras. Axe sin infracciones confirmadas, contraste manual pendiente. Lighthouse performance 66 en última repetición, LCP 2,23 s, CLS 0 y TBT 2209 ms; objetivo de rendimiento incumplido. No se acredita ejecución remota por estas pruebas. Idempotencia entre recargas y concurrencia real pendientes.
+
+**28 de noviembre — CRM:** paquete original recuperado y probado (15/15); endurecimiento posterior y suite 19/19. El titular autorizó instalación controlada; la memoria registra respaldo remoto confirmado y posterior actualización de dos archivos de seguridad, con descarga y comparación de hashes y lint correctos. No se acredita operación HTTP autenticada del CRM ni restauración del respaldo. No se publican detalles internos de seguridad, rutas sensibles ni huellas de archivos desplegados en esta reconciliación pública; se conservan en el original local.
+
+**29 de noviembre:** privacidad 0.5 consolidada en 17528d0edb9cebf376692c8d073808666c6e5239, con identificación nominal del responsable, correo, retención propuesta de 30 días y procedimiento de reclamos local. No vigente ni aprobada. G3 retirado como mecanismo de aprobación. No se modifican HTML principal, JS, API, CRM ni Hostinger. Recepción pública y correspondencia de versiones pendientes de acreditar.
+
+## 2026-11-29 — Preparación de habilitación pública de contacto mínimo
+
+**Implementación:** API y JS con consulta de disponibilidad sin datos personales, interruptores privados desactivados por defecto, coincidencia de versión salvacion-contacto-v1 y marcador explícito de política aprobada. Modalidad pública limita servicio a contacto-general y descripción vacía, exige clave de idempotencia, origen permitido y HTTPS. Pruebas locales conservan categorías y descripción bajo servidor PHP de desarrollo en loopback. El borrador 0.5 no contiene marcador de aprobación. No se modifican Hostinger ni su configuración privada.
+
+**Pendientes antes de activar:** aprobar política ajustada a contacto mínimo y contacto por correo o teléfono, verificar canales, encargados, cookies, retención y CRM (incluido soporte para contacto-general), aplicar migración aditiva tras respaldo, comprobar integración en staging con datos ficticios, fijar versión privada y marcador solo tras aprobación. Revisar compatibilidad de pruebas previas con servidor cli-server y ejecutar suites PHP/Chromium; no se afirma persistencia ni operación remota. G3 retirado.
