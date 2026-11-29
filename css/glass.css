@@ -229,51 +229,133 @@
   #nosotros .nosotros-conceptos li + li { border-color: CanvasText; }
 }
 
-/* SM-WEB-FINAL-2026-005 — secuencia de atención. */
-#proceso h2 { margin-bottom: clamp(2rem, 4vw, 3rem); }
-#proceso .proceso-numero {
-  border-color: #e4f1f3;
-  box-shadow: 0 4px 14px rgb(3 15 35 / 16%);
+/* SM-WEB-FINAL-2026-005B — ruta de acompañamiento aprobada. */
+#proceso > .container { max-width: 72rem; }
+#proceso h2 { margin-bottom: clamp(1.75rem, 4vw, 2.75rem); text-align: center; }
+#proceso .proceso-etapas {
+  --ruta-numero: 56px;
+  --ruta-gap: 1.25rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-#proceso .proceso-etapas > li:not(:last-child)::after {
-  background: #b8dce0;
-}
-#proceso .proceso-contenido {
+#proceso .proceso-etapas::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--ruta-numero) + var(--ruta-gap)) 0 0;
   border: 1px solid #d8e5ec;
   border-radius: 1.25rem;
-  padding: clamp(1.15rem, 2.4vw, 1.75rem);
+  background: #f5f9fc;
   box-shadow: 0 8px 24px rgb(3 15 35 / 14%);
+}
+#proceso .proceso-etapas > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ruta-gap);
+  padding: 0;
+  min-width: 0;
+  text-align: center;
+}
+#proceso .proceso-etapas > li:not(:last-child)::after {
+  top: calc(var(--ruta-numero) / 2 - 1px);
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: #f0c35b;
+}
+#proceso .proceso-numero {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: var(--ruta-numero);
+  height: var(--ruta-numero);
+  margin: 0;
+  border: 2px solid #f0c35b;
+  background: #102a43;
+  color: #f0c35b;
+  box-shadow: none;
+}
+#proceso .proceso-contenido {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 #proceso .proceso-icono {
   box-sizing: content-box;
+  display: block;
+  margin: 0 auto 1rem;
   padding: .5rem;
   border-radius: .75rem;
   background: #e4f1f3;
   color: #086c72;
 }
 #proceso .proceso-contenido p { line-height: 1.65; }
+#proceso .proceso-cta { margin-top: 2rem; }
 #proceso .proceso-cta:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 5px;
 }
-@media (min-width: 1024px) {
-  #proceso .proceso-etapas > li { padding-inline: .75rem; }
+@media (min-width: 901px) {
+  #proceso .proceso-etapas > li + li .proceso-contenido {
+    border-left: 1px solid #d8e5ec;
+  }
+}
+@media (max-width: 900px) {
+  #proceso .proceso-etapas {
+    --ruta-numero: 48px;
+    --ruta-gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding: clamp(1rem, 3vw, 1.5rem);
+  }
+  #proceso .proceso-etapas::before { inset: 0; }
+  #proceso .proceso-etapas > li {
+    display: grid;
+    grid-template-columns: var(--ruta-numero) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--ruta-gap);
+    text-align: left;
+    padding-bottom: 1.25rem;
+  }
+  #proceso .proceso-etapas > li:last-child { padding-bottom: 0; }
+  #proceso .proceso-etapas > li:not(:last-child)::after {
+    top: calc(var(--ruta-numero) / 2);
+    left: calc(var(--ruta-numero) / 2 - 1px);
+    width: 2px;
+    height: 100%;
+    background: #926b28;
+  }
+  #proceso .proceso-numero { font-size: 1rem; }
+  #proceso .proceso-contenido { padding: 0 0 1.25rem; }
+  #proceso .proceso-etapas > li:not(:last-child) .proceso-contenido {
+    border-bottom: 1px solid #d8e5ec;
+  }
+  #proceso .proceso-etapas > li:last-child .proceso-contenido { padding-bottom: 0; }
+  #proceso .proceso-icono { margin: 0 0 .75rem; }
 }
 @media (max-width: 600px) {
-  #proceso .proceso-etapas > li {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: .75rem;
-  }
-  #proceso .proceso-numero { width: 48px; height: 48px; font-size: 1rem; }
-  #proceso .proceso-etapas > li:not(:last-child)::after {
-    left: 23px;
-    top: 24px;
-  }
-  #proceso .proceso-contenido { padding: 1rem; }
+  #proceso .proceso-etapas { --ruta-numero: 44px; --ruta-gap: .75rem; }
+  #proceso .proceso-cta { width: 100%; }
 }
 @media (forced-colors: active) {
+  #proceso .proceso-etapas::before,
   #proceso .proceso-numero,
-  #proceso .proceso-contenido { border-color: CanvasText; }
+  #proceso .proceso-etapas .proceso-contenido { border-color: CanvasText; }
   #proceso .proceso-etapas > li:not(:last-child)::after { background: CanvasText; }
   #proceso .proceso-cta:focus-visible { outline-color: Highlight; }
 }
