@@ -22,8 +22,9 @@ try {
     exit;
 }
 
-if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST'], true)) {
-    header('Allow: GET, POST');
+$availability = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['availability'] ?? '') === '1';
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && !$availability) {
+    header('Allow: POST');
     api_respond(405, ['ok' => false, 'error' => 'method_not_allowed']);
 }
 
@@ -37,8 +38,7 @@ try {
 $public = ($config['public_intake_enabled'] ?? false) === true
     && $config['privacy_notice_version'] === 'salvacion-contacto-v1'
     && ($config['public_privacy_approved'] ?? false) === true;
-$method = $_SERVER['REQUEST_METHOD'] ?? '';
-if ($method === 'GET') {
+if ($availability) {
     api_respond(200, ['enabled' => $public, 'privacy_version' => $public ? 'salvacion-contacto-v1' : null]);
 }
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
