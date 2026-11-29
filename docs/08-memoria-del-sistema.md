@@ -236,3 +236,13 @@
 **Decisión histórica:** línea limpia en `reinicio-2026-desde-cero` preservando historial de `main`. Motivó el corte con artefactos operativos previos.
 
 **Nota 2026-11-11:** esa rama queda histórica tras la unificación; el trabajo activo vuelve a `main` con proceso simplificado.
+
+## 2026-11-29 — Perfeccionamiento visual y auditoría de lanzamiento SM-WEB-FINAL-2026-001/008
+
+**Rama:** feat/pulido-web-cabecera-20261128. **SHA auditado:** 85c6b654c89d6b9b9798fb39930685eb8ec491a9. PR #23 en borrador.
+
+**Implementación:** siete intervenciones visuales; cabecera, hero, servicios, nosotros, ruta de acompañamiento 05B, formulario y pie. Comparación contra fd45d0d04731e85c883184b55565bfeeb2f483d4: únicamente css/style.css y css/glass.css (447 adiciones, 5 eliminaciones). HTML, JS, logo y API no modificados. 
+
+**Auditoría estática:** HTML conserva noindex y preview-only; privacidad 0.2 contiene campos pendientes. Usuario informa formulario operativo en Hostinger; no se acredita correspondencia con GitHub. HTML local aportado anteriormente referencia WebP y data-servicio ausentes de la rama. Introducción JS espera load sin fallback de error o timeout cuando foto no está completa. API contiene comprobación de origen, validación, consultas preparadas, límite y transacción; no se verificó ejecución real en este ciclo.
+
+**Estado:** siete intervenciones implementadas, auditoría estática iniciada. Pruebas visuales, WCAG, rendimiento, CI, CRM, scheduler, idempotencia, reconciliación Hostinger y publicación NOT_RUN/NO_ACREDITADO. No modificar producción sin autorización. No publicar HTML de preview encima de formulario operativo. G3 no acreditado; existe divergencia entre instrucciones actuales del proyecto y retiro global documentado el 15 de noviembre, pendiente de armonización.
