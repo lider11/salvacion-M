@@ -277,6 +277,10 @@
         fields.descripcion.disabled = true;
         fields.descripcion.closest('.contacto-campo').hidden = true;
         document.getElementById('contacto-politica-estado').textContent = 'Esta solicitud inicial solo recoge datos de contacto. No incluyas información médica.';
+        const footerContact = document.querySelector('.footer-contact p');
+        if (footerContact) footerContact.textContent = 'Puedes solicitar que nos pongamos en contacto contigo mediante el formulario.';
+        const intro = document.querySelector('#contacto .contacto-intro');
+        if (intro) intro.textContent = 'Déjanos tus datos de contacto. La consulta inicial es gratuita.';
         publicVersion = result.privacy_version;
         form.dataset.previewOnly = 'false';
         submit.hidden = false;
@@ -354,6 +358,7 @@
           messages[422] = 'El servidor rechazó los datos o la autorización. Revisa la información.';
           messages[429] = 'Límite de solicitudes alcanzado. Intenta más tarde.';
           messages[503] = 'La recepción no está disponible. No se confirmó el guardado.';
+          messages[500] = 'No se pudo confirmar el registro. Conservamos los campos.';
         }
         status.textContent = messages[response.status] || 'No se pudo confirmar el guardado. No reenvíes automáticamente; comprueba el registro local.';
       }
