@@ -246,3 +246,11 @@
 **Auditoría estática:** HTML conserva noindex y preview-only; privacidad 0.2 contiene campos pendientes. Usuario informa formulario operativo en Hostinger; no se acredita correspondencia con GitHub. HTML local aportado anteriormente referencia WebP y data-servicio ausentes de la rama. Introducción JS espera load sin fallback de error o timeout cuando foto no está completa. API contiene comprobación de origen, validación, consultas preparadas, límite y transacción; no se verificó ejecución real en este ciclo.
 
 **Estado:** siete intervenciones implementadas, auditoría estática iniciada. Pruebas visuales, WCAG, rendimiento, CI, CRM, scheduler, idempotencia, reconciliación Hostinger y publicación NOT_RUN/NO_ACREDITADO. No modificar producción sin autorización. No publicar HTML de preview encima de formulario operativo. G3 no acreditado; existe divergencia entre instrucciones actuales del proyecto y retiro global documentado el 15 de noviembre, pendiente de armonización.
+
+## 2026-11-29 — Preparación de activación del formulario y privacidad 0.3
+
+**Decisión del titular:** ratifica que G3 no se utiliza como mecanismo de aprobación; prevalece la evaluación proporcional de funcionalidades, sin perjuicio de los controles de seguridad, privacidad y autorización de despliegue.
+
+**Datos aportados:** responsable declarado Salvación M; correo para derechos info@salvacionm.com; conservación propuesta 30 días posteriores al cierre, con excepciones legales documentadas. Identificación legal no aportada. Privacidad 0.3 actualizada en c466568cc684d0277927f51852d35d40849d7f6c. No aprobada ni vigente.
+
+**Activación pendiente:** el JS de la rama habilita envío únicamente local; el titular informa que Hostinger ya tiene formulario operativo. No sobrescribir HTML ni JS de Hostinger; recuperar versión desplegada sin secretos y reconciliar antes de activar. Categorías y texto libre podrían revelar datos sensibles: resolver obligatoriedad y autorización específica o minimización antes de uso público. No se programó eliminación automática ni se realizaron POST reales. No se modificó producción.
