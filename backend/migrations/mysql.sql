@@ -14,6 +14,13 @@ CREATE TABLE IF NOT EXISTS requests (
     INDEX idx_requests_status_created (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS request_idempotency (
+    key_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+    payload_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    request_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    CONSTRAINT fk_idempotency_request FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS request_rate_limits (
     email_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
     window_start DATETIME NOT NULL,

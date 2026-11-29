@@ -123,21 +123,49 @@ if ($errors !== []) {
 }
 
 $requestId = api_uuid();
+$idempotencyKey = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? '';
+if ($idempotencyKey !== '' && !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iD', $idempotencyKey)) {
+    api_respond(400, ['ok' => false, 'error' => 'invalid_idempotency_key']);
+}
 try {
     $pdo = api_database($config);
     $pdo->beginTransaction();
+
+    // La reserva y el registro se confirman juntos. Un reintento concurrente
+    // espera el bloqueo único y obtiene el mismo ID sin consumir otra cuota.
+    if ($idempotencyKey !== '') {
+        $keyHash = hash_hmac('sha256', 'idempotency:' . strtolower($idempotencyKey), $config['email_hash_key']);
+        $payloadHash = hash_hmac('sha256', json_encode([$name, $email, $phone, $city, $service, $description, $privacyVersion], JSON_THROW_ON_ERROR), $config['email_hash_key']);
+        $reserveSql = 'INSERT INTO request_idempotency (key_hash, payload_hash) VALUES (:key_hash, :payload_hash) ';
+        $reserveSql .= $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite'
+            ? 'ON CONFLICT(key_hash) DO UPDATE SET key_hash = excluded.key_hash'
+            : 'ON DUPLICATE KEY UPDATE key_hash = key_hash';
+        $reserve = $pdo->prepare($reserveSql);
+        $reserve->execute(['key_hash' => $keyHash, 'payload_hash' => $payloadHash]);
+        $lookup = $pdo->prepare('SELECT payload_hash, request_id FROM request_idempotency WHERE key_hash = ?');
+        $lookup->execute([$keyHash]);
+        $previous = $lookup->fetch();
+        if (!hash_equals($previous['payload_hash'], $payloadHash)) {
+            $pdo->rollBack();
+            api_respond(409, ['ok' => false, 'error' => 'idempotency_conflict']);
+        }
+        if ($previous['request_id'] !== null) {
+            $pdo->commit();
+            api_respond(201, ['ok' => true, 'id' => $previous['request_id'], 'message' => 'La solicitud ya se había guardado.']);
+        }
+    }
 
     $windowStart = gmdate('Y-m-d H:00:00');
     $emailHash = hash_hmac('sha256', $email, $config['email_hash_key']);
     if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
         $rateStatement = $pdo->prepare(
             'INSERT INTO request_rate_limits (email_hash, window_start, request_count) VALUES (:email_hash, :window_start, 1) '
-            . 'ON CONFLICT(email_hash, window_start) DO UPDATE SET request_count = request_count + 1'
+            . 'ON CONFLICT(email_hash, window_start) DO UPDATE SET request_count = MIN(request_count + 1, 32767)'
         );
     } else {
         $rateStatement = $pdo->prepare(
             'INSERT INTO request_rate_limits (email_hash, window_start, request_count) VALUES (:email_hash, :window_start, 1) '
-            . 'ON DUPLICATE KEY UPDATE request_count = request_count + 1'
+            . 'ON DUPLICATE KEY UPDATE request_count = LEAST(request_count + 1, 32767)'
         );
     }
     $rateStatement->execute(['email_hash' => $emailHash, 'window_start' => $windowStart]);
@@ -148,6 +176,10 @@ try {
     $limitStatement->execute(['email_hash' => $emailHash, 'window_start' => $windowStart]);
     $requestCount = (int) $limitStatement->fetchColumn();
     if ($requestCount > $config['rate_limit_per_hour']) {
+        if ($idempotencyKey !== '') {
+            $release = $pdo->prepare('DELETE FROM request_idempotency WHERE key_hash = ? AND request_id IS NULL');
+            $release->execute([$keyHash]);
+        }
         $pdo->commit();
         header('Retry-After: 3600');
         api_respond(429, ['ok' => false, 'error' => 'rate_limit_exceeded']);
@@ -174,6 +206,10 @@ try {
         'consented_at' => gmdate('Y-m-d H:i:s'),
         'status' => 'nueva',
     ]);
+    if ($idempotencyKey !== '') {
+        $complete = $pdo->prepare('UPDATE request_idempotency SET request_id = ? WHERE key_hash = ?');
+        $complete->execute([$requestId, $keyHash]);
+    }
     $pdo->commit();
 } catch (Throwable) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {

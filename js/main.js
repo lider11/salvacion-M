@@ -46,6 +46,128 @@
   syncViewport();
 })();
 
+// Sprint 2: Preselección automática del servicio y autocompletado de asunto/mensaje
+(() => {
+  const servicesSection = document.getElementById('servicios');
+  const contactSection = document.getElementById('contacto');
+  const nameInput = document.getElementById('contacto-nombre');
+  const subjectInput = document.getElementById('contacto-asunto'); // Opcional
+  const messageInput = document.getElementById('contacto-descripcion');
+
+  if (!contactSection) return;
+
+  // Mapa de textos predefinidos según el atributo data-servicio
+  const SERVICE_TEMPLATES = {
+    negacion: { message: 'Hola, necesito orientación porque me han negado un servicio o procedimiento de salud.' },
+    medicamentos: { message: 'Hola, necesito orientación por retrasos o falta de entrega de medicamentos.' },
+    citas: { message: 'Hola, necesito orientación por demoras en citas médicas o autorizaciones.' },
+    incapacidades: { message: 'Hola, necesito orientación sobre incapacidades y prestaciones.' },
+    'eps-ips': { message: 'Hola, necesito orientación por dificultades para acceder a la atención en mi EPS o IPS.' },
+    reclamacion: { message: 'Hola, necesito orientación sobre los canales disponibles para presentar una reclamación.' }
+  };
+  const generatedValues = new WeakMap();
+  let focusTimer;
+  messageInput?.form?.addEventListener('reset', () => generatedValues.delete(messageInput));
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /**
+   * Actualiza un campo solo si está vacío o si su contenido actual fue autogenerado.
+   */
+  const applyTemplateToField = (field, text) => {
+    if (!field || !text) return;
+
+    const isEmpty = field.value.trim() === '';
+    const isAutofilled = field.value === generatedValues.get(field);
+
+    if (isEmpty || isAutofilled) {
+      field.value = text;
+      generatedValues.set(field, text);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  };
+
+  const selectServiceAndScroll = (serviceValue, updateHistory = true) => {
+    if (!serviceValue) return false;
+
+    const radio = contactSection.querySelector(
+      `input[name="servicio"][value="${CSS.escape(serviceValue)}"]`
+    );
+    if (!radio || radio.disabled) return false;
+
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change', { bubbles: true }));
+
+    if (updateHistory && window.location.hash !== '#contacto') {
+      window.history.pushState(null, '', '#contacto');
+    }
+
+    contactSection.scrollIntoView({
+      behavior: reducedMotion.matches ? 'instant' : 'smooth',
+      block: 'start'
+    });
+
+    const optionCard = radio.closest('.contacto-opcion');
+    if (!reducedMotion.matches && optionCard?.animate) {
+      optionCard.animate(
+        [
+          { boxShadow: '0 0 0 0 rgb(8 108 114 / 0%)' },
+          { boxShadow: '0 0 0 4px rgb(8 108 114 / 35%)', offset: 0.35 },
+          { boxShadow: '0 0 0 0 rgb(8 108 114 / 0%)' }
+        ],
+        { duration: 1100, easing: 'ease-out' }
+      );
+    }
+
+    window.setTimeout(() => {
+      (nameInput || radio).focus({ preventScroll: true });
+    }, reducedMotion.matches ? 0 : 450);
+
+    return true;
+  };
+
+  // 1. Delegación de eventos en #servicios
+  servicesSection?.addEventListener('click', (event) => {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
+    const link = event.target.closest('.servicio-enlace[data-servicio]');
+    if (!link) return;
+
+    if (selectServiceAndScroll(link.dataset.servicio)) {
+      event.preventDefault();
+    }
+  });
+
+  // 2. Única fuente de verdad para sincronizar plantilla al cambiar el radio
+  contactSection.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target.matches('input[name="servicio"]') && target.checked && !target.disabled) {
+      const template = Object.hasOwn(SERVICE_TEMPLATES, target.value)
+        ? SERVICE_TEMPLATES[target.value]
+        : null;
+
+      if (template) {
+        applyTemplateToField(subjectInput, template.subject);
+        applyTemplateToField(messageInput, template.message);
+      }
+    }
+  });
+  // 3. Soporte inicial si la URL trae ?servicio=valor
+  const initialService = new URLSearchParams(window.location.search).get('servicio');
+  if (initialService) {
+    selectServiceAndScroll(initialService, false);
+  }
+})();
+
 // El servidor local habilita pruebas; el HTML público conserva la vista previa.
 (() => {
   const form = document.getElementById('orientacion-form');
@@ -54,6 +176,8 @@
   const local = Boolean(localVersion) && ['127.0.0.1', 'localhost'].includes(location.hostname);
   const submit = form.querySelector('.contacto-enviar');
   let sending = false;
+  let pendingPayload;
+  let pendingKey;
   const review = form.querySelector('.contacto-revisar');
   const summary = document.getElementById('contacto-errores');
   const list = summary.querySelector('ul');
@@ -129,7 +253,6 @@
     submit.hidden = false;
     submit.disabled = false;
     submit.textContent = 'Enviar prueba local';
-    document.getElementById('contacto-disponibilidad').textContent = 'Pruebas locales: el envío guarda en una base SQLite de este equipo. Usa exclusivamente datos ficticios.';
     document.getElementById('contacto-politica-estado').textContent = 'La casilla confirma una prueba con datos ficticios. No constituye aprobación del aviso para recibir datos reales.';
   }
   review.hidden = false;
@@ -155,6 +278,11 @@
     payload.servicio = form.querySelector('input[name="servicio"]:checked').value;
     payload.consentimiento = fields.avisoLeido.checked;
     payload.privacy_version = localVersion;
+    const serialized = JSON.stringify(payload);
+    if (serialized !== pendingPayload) {
+      pendingPayload = serialized;
+      pendingKey = crypto.randomUUID();
+    }
     sending = true;
     const editable = [...form.querySelectorAll('input, textarea')].map(control => [control, control.disabled]);
     editable.forEach(([control]) => { control.disabled = true; });
@@ -166,18 +294,21 @@
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch('/api/requests.php', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin', body: JSON.stringify(payload), signal: controller.signal
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': pendingKey },
+        credentials: 'same-origin', body: serialized, signal: controller.signal
       });
       const result = await response.json();
       if (response.status === 201 && result.ok === true && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.id)) {
         form.reset();
+        pendingPayload = undefined;
+        pendingKey = undefined;
         reviewed = false;
         status.className = 'contacto-estado is-ok';
         status.textContent = `Prueba guardada en este equipo. Identificador: ${result.id}. No se enviaron correos ni notificaciones.`;
       } else {
         status.className = 'contacto-estado is-error';
         const messages = {
+          409: 'La clave del envío corresponde a datos distintos. Comprueba el registro local antes de repetir.',
           422: 'El servidor rechazó los datos o la versión de prueba. Revisa los campos.',
           429: 'Alcanzaste el límite de pruebas con este correo. Espera a la siguiente hora o usa otro correo ficticio.',
           403: 'El origen de la página no está autorizado. Abre la dirección indicada al iniciar el servidor.',
@@ -209,7 +340,7 @@
 
   // Dissolve cinematográfico: hold breve + crossfade lento (sin shatter).
   const HOLD_MS = 400;
-  const FADE_MS = 2600;
+  const FADE_MS = 5200;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let holdTimer = 0;
   let fadeTimer = 0;
