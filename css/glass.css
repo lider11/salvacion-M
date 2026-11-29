@@ -228,3 +228,52 @@
   #nosotros .nosotros-conceptos,
   #nosotros .nosotros-conceptos li + li { border-color: CanvasText; }
 }
+
+/* SM-WEB-FINAL-2026-005 — secuencia de atención. */
+#proceso h2 { margin-bottom: clamp(2rem, 4vw, 3rem); }
+#proceso .proceso-numero {
+  border-color: #e4f1f3;
+  box-shadow: 0 4px 14px rgb(3 15 35 / 16%);
+}
+#proceso .proceso-etapas > li:not(:last-child)::after {
+  background: #b8dce0;
+}
+#proceso .proceso-contenido {
+  border: 1px solid #d8e5ec;
+  border-radius: 1.25rem;
+  padding: clamp(1.15rem, 2.4vw, 1.75rem);
+  box-shadow: 0 8px 24px rgb(3 15 35 / 14%);
+}
+#proceso .proceso-icono {
+  box-sizing: content-box;
+  padding: .5rem;
+  border-radius: .75rem;
+  background: #e4f1f3;
+  color: #086c72;
+}
+#proceso .proceso-contenido p { line-height: 1.65; }
+#proceso .proceso-cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+@media (min-width: 1024px) {
+  #proceso .proceso-etapas > li { padding-inline: .75rem; }
+}
+@media (max-width: 600px) {
+  #proceso .proceso-etapas > li {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: .75rem;
+  }
+  #proceso .proceso-numero { width: 48px; height: 48px; font-size: 1rem; }
+  #proceso .proceso-etapas > li:not(:last-child)::after {
+    left: 23px;
+    top: 24px;
+  }
+  #proceso .proceso-contenido { padding: 1rem; }
+}
+@media (forced-colors: active) {
+  #proceso .proceso-numero,
+  #proceso .proceso-contenido { border-color: CanvasText; }
+  #proceso .proceso-etapas > li:not(:last-child)::after { background: CanvasText; }
+  #proceso .proceso-cta:focus-visible { outline-color: Highlight; }
+}
