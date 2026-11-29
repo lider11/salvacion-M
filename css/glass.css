@@ -359,3 +359,73 @@
   #proceso .proceso-etapas > li:not(:last-child)::after { background: CanvasText; }
   #proceso .proceso-cta:focus-visible { outline-color: Highlight; }
 }
+
+/* SM-WEB-FINAL-2026-006 — presentación del formulario; sin cambios funcionales. */
+#contacto .contacto-form {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  gap: 1.25rem;
+  border-color: #d8e5ec;
+  box-shadow: 0 8px 24px rgb(3 15 35 / 14%);
+}
+#contacto .contacto-datos,
+#contacto .contacto-servicios {
+  padding: clamp(.85rem, 2vw, 1.35rem);
+  margin: 0;
+  border: 1px solid #b8cbd5;
+  border-radius: .85rem;
+}
+#contacto .contacto-datos legend,
+#contacto .contacto-servicios legend {
+  padding-inline: .4rem;
+}
+#contacto .contacto-campos,
+#contacto .contacto-servicios-grid {
+  gap: 1rem;
+}
+#contacto .contacto-opcion {
+  margin: 0;
+  background: #fff;
+  border-color: #607789;
+  border-radius: .75rem;
+}
+#contacto .contacto-opcion:has(:checked) {
+  background: #e4f1f3;
+  border-color: #086c72;
+}
+#contacto .contacto-campo input:not([type="radio"]):not([type="checkbox"]),
+#contacto .contacto-campo textarea {
+  border-radius: .65rem;
+}
+#contacto .contacto-autorizacion {
+  margin-top: .25rem;
+  padding: 1rem;
+  border: 1px solid #b8cbd5;
+  border-radius: .75rem;
+  background: #f5f9fc;
+}
+#contacto .contacto-acciones { margin-block: .5rem; }
+#contacto .contacto-revisar,
+#contacto .contacto-enviar { border-radius: .65rem; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #contacto .contacto-opcion { transition: background-color 160ms ease, border-color 160ms ease; }
+}
+@media (hover: hover) {
+  #contacto .contacto-opcion:hover:not(:has(:checked)) { background: #f5f9fc; }
+}
+@media (max-width: 650px) {
+  #contacto .contacto-form { gap: 1rem; padding: 1rem; }
+  #contacto .contacto-campos,
+  #contacto .contacto-servicios-grid { grid-template-columns: minmax(0, 1fr); }
+  #contacto .contacto-opcion { padding: .85rem; }
+  #contacto .contacto-opcion:has(:checked) { padding: calc(.85rem - 1px); }
+  #contacto .contacto-autorizacion { padding: .85rem; }
+}
+@media (forced-colors: active) {
+  #contacto .contacto-datos,
+  #contacto .contacto-servicios,
+  #contacto .contacto-opcion,
+  #contacto .contacto-autorizacion { border-color: CanvasText; }
+  #contacto .contacto-opcion:has(:checked) { border-color: Highlight; }
+}
