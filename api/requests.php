@@ -38,18 +38,24 @@ try {
 $public = ($config['public_intake_enabled'] ?? false) === true
     && $config['privacy_notice_version'] === 'salvacion-contacto-v1'
     && ($config['public_privacy_approved'] ?? false) === true;
+// A draft policy must never be advertised as an approved public notice.
+$policyPath = dirname(__DIR__) . '/privacidad.html';
+$policy = $public && is_readable($policyPath) ? file_get_contents($policyPath) : false;
+$public = $public && is_string($policy)
+    && str_contains($policy, '<meta name="salvacion-approved-privacy" content="salvacion-contacto-v1">');
 if ($availability) {
     api_respond(200, ['enabled' => $public, 'privacy_version' => $public ? 'salvacion-contacto-v1' : null]);
 }
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$local = in_array(parse_url($origin, PHP_URL_HOST), ['localhost', '127.0.0.1'], true)
+$local = PHP_SAPI === 'cli-server'
+    && in_array(parse_url($origin, PHP_URL_HOST), ['localhost', '127.0.0.1'], true)
     && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     && in_array(parse_url($origin, PHP_URL_SCHEME), ['http', 'https'], true);
-if (!$local && (!$public || parse_url($origin, PHP_URL_SCHEME) !== 'https')) {
-    api_respond(503, ['ok' => false, 'error' => 'intake_disabled']);
-}
 if ($origin === '' || !in_array($origin, $config['allowed_origins'], true)) {
     api_respond(403, ['ok' => false, 'error' => 'origin_not_allowed']);
+}
+if (!$local && (!$public || parse_url($origin, PHP_URL_SCHEME) !== 'https')) {
+    api_respond(503, ['ok' => false, 'error' => 'intake_disabled']);
 }
 
 $fetchSite = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
