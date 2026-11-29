@@ -179,3 +179,52 @@
   #servicios .servicio { border-color: CanvasText; }
   #servicios .servicio-enlace:focus-visible { outline-color: Highlight; }
 }
+
+/* SM-WEB-FINAL-2026-004 — presentación institucional. */
+#nosotros > .container {
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+#nosotros .nosotros-presentacion {
+  max-width: 36rem;
+}
+#nosotros .nosotros-acento {
+  width: 3.5rem;
+  margin-bottom: 1.25rem;
+}
+#nosotros .nosotros-presentacion h2 {
+  margin-bottom: 1.25rem;
+}
+#nosotros .nosotros-conceptos {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #d8e5ec;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 24px rgb(3 15 35 / 14%);
+}
+#nosotros .nosotros-conceptos li {
+  gap: 1rem;
+  align-items: flex-start;
+}
+#nosotros .nosotros-conceptos li + li {
+  border-top-color: #c8d8e1;
+}
+#nosotros .nosotros-conceptos li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#nosotros .nosotros-icono {
+  background: #e4f1f3;
+  color: #086c72;
+  box-shadow: none;
+}
+#nosotros .nosotros-conceptos p {
+  line-height: 1.65;
+}
+@media (max-width: 600px) {
+  #nosotros .nosotros-conceptos { padding: 1rem; }
+  #nosotros .nosotros-conceptos li { gap: .75rem; }
+  #nosotros .nosotros-icono { flex-basis: 44px; height: 44px; }
+}
+@media (forced-colors: active) {
+  #nosotros .nosotros-conceptos,
+  #nosotros .nosotros-conceptos li + li { border-color: CanvasText; }
+}
