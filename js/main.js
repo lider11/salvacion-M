@@ -174,6 +174,7 @@
   if (!form) return;
   const localVersion = document.querySelector('meta[name="salvacion-local-privacy"]')?.content;
   const local = Boolean(localVersion) && ['127.0.0.1', 'localhost'].includes(location.hostname);
+  let publicVersion = null;
   const submit = form.querySelector('.contacto-enviar');
   let sending = false;
   let pendingPayload;
@@ -232,18 +233,18 @@
     const city = fields.ciudad.value.trim();
     show('ciudad', city && (city.length < 2 || city.length > 100 || !textCharacters.test(city) || !/\p{L}/u.test(city))
       ? 'Ciudad o municipio: escribe hasta 100 caracteres con letras, espacios, apóstrofos o guiones.' : '', [fields.ciudad]);
-    show('servicio', radios.some(radio => radio.checked) ? '' : 'Servicio solicitado: selecciona una de las seis opciones.', radios);
+    show('servicio', publicVersion || radios.some(radio => radio.checked) ? '' : 'Servicio solicitado: selecciona una de las seis opciones.', radios);
     const description = fields.descripcion.value.trim();
-    show('descripcion', description.length < 20 || description.length > 1000
+    show('descripcion', !publicVersion && (description.length < 20 || description.length > 1000)
       ? 'Descripción: escribe entre 20 y 1000 caracteres, sin información médica sensible.' : '', [fields.descripcion]);
     show('consentimiento', fields.avisoLeido.checked
-      ? '' : 'Confirma que consultaste el aviso de privacidad en borrador.', [fields.avisoLeido]);
+      ? '' : (publicVersion ? 'Autoriza el tratamiento para gestionar tu solicitud.' : 'Confirma que consultaste el aviso de privacidad en borrador.'), [fields.avisoLeido]);
     summary.hidden = errors === 0;
     status.hidden = false;
     status.className = `contacto-estado${errors ? ' is-error' : ' is-info'}`;
     status.textContent = errors
       ? 'Hay campos por corregir. No se envió ni se guardó ninguna solicitud.'
-      : 'Revisión local completada. No se envió ni se guardó ninguna solicitud; la casilla solo confirma que consultaste un aviso en borrador.';
+      : (publicVersion ? 'Datos revisados. Todavía no se ha enviado la solicitud.' : 'Revisión local completada. No se envió ni se guardó ninguna solicitud; la casilla solo confirma que consultaste un aviso en borrador.');
     if (focusSummary && errors) summary.focus();
     return errors === 0;
   }
@@ -254,6 +255,37 @@
     submit.disabled = false;
     submit.textContent = 'Enviar prueba local';
     document.getElementById('contacto-politica-estado').textContent = 'La casilla confirma una prueba con datos ficticios. No constituye aprobación del aviso para recibir datos reales.';
+  }
+  if (!local && location.protocol === 'https:' && window.isSecureContext && typeof crypto.randomUUID === 'function') {
+    const availabilityController = new AbortController();
+    const availabilityTimeout = setTimeout(() => availabilityController.abort(), 5000);
+    fetch('/api/requests.php?availability=1', { credentials: 'same-origin', cache: 'no-store', signal: availabilityController.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => {
+        if (result?.enabled !== true || result.privacy_version !== 'salvacion-contacto-v1') return;
+        const consentLabel = fields.avisoLeido.closest('label').querySelector('span');
+        const link = document.createElement('a');
+        link.href = './privacidad.html';
+        link.textContent = 'Política de Tratamiento de Datos Personales';
+        consentLabel.replaceChildren('Autorizo a Daniel Enrique Vergel González Rubio, operador de Salvación M, a tratar mis datos de contacto para gestionar mi solicitud y contactarme. He consultado la ', link, ' y conozco mis derechos, que puedo ejercer en info@salvacionm.com. No debo suministrar datos sensibles.');
+        fields.avisoLeido.checked = false;
+        const serviceGroup = form.querySelector('.contacto-servicios');
+        serviceGroup.hidden = true;
+        serviceGroup.disabled = true;
+        radios.forEach(radio => { radio.checked = false; radio.disabled = true; });
+        fields.descripcion.value = '';
+        fields.descripcion.disabled = true;
+        fields.descripcion.closest('.contacto-campo').hidden = true;
+        document.getElementById('contacto-politica-estado').textContent = 'Esta solicitud inicial solo recoge datos de contacto. No incluyas información médica.';
+        publicVersion = result.privacy_version;
+        form.dataset.previewOnly = 'false';
+        submit.hidden = false;
+        submit.disabled = false;
+        submit.textContent = 'Enviar solicitud';
+        summary.hidden = true;
+        status.hidden = true;
+        reviewed = false;
+      }).catch(() => {}).finally(() => clearTimeout(availabilityTimeout));
   }
   review.hidden = false;
   review.addEventListener('click', () => {
@@ -267,7 +299,7 @@
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
-    if (!local) {
+    if (!local && !publicVersion) {
       status.hidden = false;
       status.textContent = 'Envío bloqueado. La recepción segura y la política de datos no están verificadas. No se ha enviado ninguna solicitud.';
       return;
@@ -275,9 +307,10 @@
     reviewed = true;
     if (!validate(true)) return;
     const payload = Object.fromEntries(['nombre', 'email', 'telefono', 'ciudad', 'descripcion'].map(key => [key, fields[key].value.trim()]));
-    payload.servicio = form.querySelector('input[name="servicio"]:checked').value;
+    payload.servicio = publicVersion ? 'contacto-general' : form.querySelector('input[name="servicio"]:checked').value;
+    if (publicVersion) payload.descripcion = '';
     payload.consentimiento = fields.avisoLeido.checked;
-    payload.privacy_version = localVersion;
+    payload.privacy_version = publicVersion || localVersion;
     const serialized = JSON.stringify(payload);
     if (serialized !== pendingPayload) {
       pendingPayload = serialized;
@@ -289,7 +322,7 @@
     submit.disabled = true;
     review.disabled = true;
     form.setAttribute('aria-busy', 'true');
-    status.textContent = 'Guardando prueba local…';
+    status.textContent = publicVersion ? 'Enviando solicitud…' : 'Guardando prueba local…';
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
@@ -304,7 +337,7 @@
         pendingKey = undefined;
         reviewed = false;
         status.className = 'contacto-estado is-ok';
-        status.textContent = `Prueba guardada en este equipo. Identificador: ${result.id}. No se enviaron correos ni notificaciones.`;
+        status.textContent = publicVersion ? `Solicitud registrada. Identificador: ${result.id}. Esto no implica aceptación del caso.` : `Prueba guardada en este equipo. Identificador: ${result.id}. No se enviaron correos ni notificaciones.`;
       } else {
         status.className = 'contacto-estado is-error';
         const messages = {
@@ -315,11 +348,18 @@
           500: 'No se pudo guardar la solicitud. Tus campos se conservan.',
           503: 'La configuración local no está disponible. Revisa el servidor.'
         };
+        if (publicVersion) {
+          messages[403] = 'El origen no está autorizado.';
+          messages[409] = 'El envío anterior no coincide. Consulta antes de repetir.';
+          messages[422] = 'El servidor rechazó los datos o la autorización. Revisa la información.';
+          messages[429] = 'Límite de solicitudes alcanzado. Intenta más tarde.';
+          messages[503] = 'La recepción no está disponible. No se confirmó el guardado.';
+        }
         status.textContent = messages[response.status] || 'No se pudo confirmar el guardado. No reenvíes automáticamente; comprueba el registro local.';
       }
     } catch {
       status.className = 'contacto-estado is-error';
-      status.textContent = 'No se pudo confirmar el guardado. La conexión o la respuesta falló; podría haberse guardado. Conservamos los campos. Comprueba el registro local antes de repetir.';
+      status.textContent = publicVersion ? 'No se pudo confirmar el guardado. La solicitud podría haberse registrado. Conservamos los campos y la clave del envío; no cambies los datos si necesitas reintentar.' : 'No se pudo confirmar el guardado. La conexión o la respuesta falló; podría haberse guardado. Conservamos los campos. Comprueba el registro local antes de repetir.';
     } finally {
       clearTimeout(timeout);
       sending = false;
