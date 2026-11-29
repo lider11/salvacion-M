@@ -22,8 +22,8 @@ try {
     exit;
 }
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-    header('Allow: POST');
+if (!in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'POST'], true)) {
+    header('Allow: GET, POST');
     api_respond(405, ['ok' => false, 'error' => 'method_not_allowed']);
 }
 
@@ -33,7 +33,21 @@ try {
     error_log('api_requests configuration unavailable');
     api_respond(503, ['ok' => false, 'error' => 'service_unavailable']);
 }
+// Public contact-only mode: explicit private opt-in, exact approved version and HTTPS.
+$public = ($config['public_intake_enabled'] ?? false) === true
+    && $config['privacy_notice_version'] === 'salvacion-contacto-v1'
+    && ($config['public_privacy_approved'] ?? false) === true;
+$method = $_SERVER['REQUEST_METHOD'] ?? '';
+if ($method === 'GET') {
+    api_respond(200, ['enabled' => $public, 'privacy_version' => $public ? 'salvacion-contacto-v1' : null]);
+}
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$local = in_array(parse_url($origin, PHP_URL_HOST), ['localhost', '127.0.0.1'], true)
+    && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+    && in_array(parse_url($origin, PHP_URL_SCHEME), ['http', 'https'], true);
+if (!$local && (!$public || parse_url($origin, PHP_URL_SCHEME) !== 'https')) {
+    api_respond(503, ['ok' => false, 'error' => 'intake_disabled']);
+}
 if ($origin === '' || !in_array($origin, $config['allowed_origins'], true)) {
     api_respond(403, ['ok' => false, 'error' => 'origin_not_allowed']);
 }
@@ -93,6 +107,11 @@ $nameLength = mb_strlen($name, 'UTF-8');
 $emailLength = strlen($email);
 $descriptionLength = mb_strlen($description, 'UTF-8');
 
+// Public collection excludes health categories and free-text descriptions.
+if (!$local && ($service !== 'contacto-general' || $description !== '')) {
+    api_respond(422, ['ok' => false, 'error' => 'contact_only']);
+}
+
 if ($nameLength < 3 || $nameLength > 100 || !preg_match('/[\p{L}]/u', $name) || !preg_match('/^[\p{L}\p{M} .’\'\-]+$/u', $name)) {
     $errors['nombre'] = 'Escribe un nombre válido de 3 a 100 caracteres.';
 }
@@ -108,10 +127,10 @@ if ($phone !== '') {
 if ($city !== '' && (mb_strlen($city, 'UTF-8') > 100 || mb_strlen($city, 'UTF-8') < 2 || !preg_match('/[\p{L}]/u', $city) || !preg_match('/^[\p{L}\p{M} .’\'\-]+$/u', $city))) {
     $errors['ciudad'] = 'Escribe una ciudad válida de hasta 100 caracteres.';
 }
-if (!in_array($service, $services, true)) {
+if ($local && !in_array($service, $services, true)) {
     $errors['servicio'] = 'Selecciona una categoría de orientación válida.';
 }
-if ($descriptionLength < 20 || $descriptionLength > 1000 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', $description)) {
+if ($local && ($descriptionLength < 20 || $descriptionLength > 1000 || preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', $description))) {
     $errors['descripcion'] = 'La descripción debe tener entre 20 y 1000 caracteres.';
 }
 if (!$consent || $privacyVersion === '' || !hash_equals($config['privacy_notice_version'], $privacyVersion)) {
@@ -124,6 +143,9 @@ if ($errors !== []) {
 
 $requestId = api_uuid();
 $idempotencyKey = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? '';
+if (!$local && $idempotencyKey === '') {
+    api_respond(400, ['ok' => false, 'error' => 'idempotency_key_required']);
+}
 if ($idempotencyKey !== '' && !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iD', $idempotencyKey)) {
     api_respond(400, ['ok' => false, 'error' => 'invalid_idempotency_key']);
 }
