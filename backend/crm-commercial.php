@@ -92,7 +92,7 @@ function cc_save(PDO $db,string $id,array $input,array $actor,bool $qa): bool {
     }catch(Throwable $e){if($own&&$db->inTransaction())$db->rollBack();throw $e;}
 }
 function cc_totals(PDO $db,bool $qa): array {
-    $q=$db->query('SELECT COUNT(*) total,COUNT(c.request_id) classified,COALESCE(SUM(CASE WHEN r.status='.($qa?"'qa_sintetica'":"'contratada'").' THEN c.fee_contracted ELSE 0 END),0) contracted,COALESCE(SUM(CASE WHEN r.status='.($qa?"'qa_sintetica'":"'contratada'").' THEN c.collected ELSE 0 END),0) collected,COALESCE(SUM(c.fee_proposed),0) proposed,AVG(TIMESTAMPDIFF(MINUTE,r.created_at,c.first_contact_at)) avg_response,SUM(CASE WHEN c.next_followup <= CURRENT_DATE AND c.stage NOT IN (\'cerrado\',\'no_convertido\') THEN 1 ELSE 0 END) due FROM requests_v2 r LEFT JOIN crm_commercial_v1 c ON c.request_id=r.id WHERE '.cc_scope($qa));
+    $q=$db->query('SELECT COUNT(*) total,COUNT(c.request_id) classified,COALESCE(SUM(CASE WHEN r.status='.($qa?"'qa_sintetica'":"'contratada'").' THEN c.fee_contracted ELSE 0 END),0) contracted,COALESCE(SUM(CASE WHEN r.status='.($qa?"'qa_sintetica'":"'contratada'").' THEN c.collected ELSE 0 END),0) collected,COALESCE(SUM(c.fee_proposed),0) proposed,AVG(TIMESTAMPDIFF(MINUTE,r.created_at,c.first_contact_at)) avg_response,SUM(CASE WHEN c.next_followup <= DATE(UTC_TIMESTAMP() - INTERVAL 5 HOUR) AND c.stage NOT IN (\'cerrado\',\'no_convertido\') THEN 1 ELSE 0 END) due FROM requests_v2 r LEFT JOIN crm_commercial_v1 c ON c.request_id=r.id WHERE '.cc_scope($qa));
     return $q->fetch(PDO::FETCH_ASSOC)?:[];
 }
 function cc_list(PDO $db,bool $qa,string $stage,int $page): array {
@@ -100,4 +100,13 @@ function cc_list(PDO $db,bool $qa,string $stage,int $page): array {
     $where=cc_scope($qa).($valid?" AND COALESCE(c.stage,'sin_clasificar')=?":'');
     $q=$db->prepare('SELECT r.id,r.created_at,r.nombre,r.ciudad,r.servicio,c.stage,c.source,c.next_followup FROM requests_v2 r LEFT JOIN crm_commercial_v1 c ON c.request_id=r.id WHERE '.$where.' ORDER BY (c.next_followup IS NULL),c.next_followup,r.created_at DESC,r.id DESC LIMIT 21 OFFSET '.$off);
     $q->execute($valid?[$stage]:[]);$rows=$q->fetchAll(PDO::FETCH_ASSOC);return ['rows'=>array_slice($rows,0,20),'more'=>count($rows)>20,'page'=>$page];
+}
+
+function cc_breakdown(PDO $db,bool $qa): array {
+    $out=[];
+    foreach(['stage'=>"COALESCE(c.stage,'sin_clasificar')",'source'=>"COALESCE(c.source,'desconocido')"] as $kind=>$expr){
+        $q=$db->query('SELECT '.$expr.' AS metric, COUNT(*) AS total FROM requests_v2 r LEFT JOIN crm_commercial_v1 c ON c.request_id=r.id WHERE '.cc_scope($qa).' GROUP BY metric ORDER BY total DESC,metric');
+        $out[$kind]=$q->fetchAll(PDO::FETCH_ASSOC);
+    }
+    return $out;
 }
