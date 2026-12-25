@@ -12,7 +12,7 @@ if ! cmp -s "$dest" <(git -C "$repo" show 7af90dd6d1c865d68bf23f181f29687b92c894
 backup="$(mktemp "$root/private/crm-index-pre-browser.XXXXXXXX.php")"
 chmod 600 "$backup"
 cp "$dest" "$backup"
-tmp="$(mktemp "$root/public_html/crm/.index.XXXXXXXX")"
+tmp="$(mktemp "$root/public_html/crm/.index.XXXXXXXX.php")"
 trap 'rm -f "$tmp"' EXIT
 cat "$src" > "$tmp"
 chmod 644 "$tmp"
