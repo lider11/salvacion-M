@@ -31,13 +31,17 @@ try {
     $expired = $count('SELECT COUNT(*) FROM requests_v2 WHERE '.$eligible, [$age]);
     $held = $count("SELECT COUNT(*) FROM requests_v2 WHERE created_at < ? AND status NOT IN ('nueva','contactada','sin_contrato')", [$age]);
     $limits = $count('SELECT COUNT(*) FROM request_limits_v2 WHERE window_start < ?', [$limitAge]);
-    $deleted = 0; $deletedLimits = 0;
+    $deleted = 0; $deletedLimits = 0; $deletedCrmLimits=0; $deletedAudit=0;
+    $hasCrmAudit=$count("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='crm_audit_v3'")===1;
+    $hasCrmLimits=$count("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='crm_login_limits_v3'")===1;
     if ($apply) {
         $q=$pdo->prepare('DELETE FROM requests_v2 WHERE '.$eligible); $q->execute([$age]); $deleted=$q->rowCount();
         $q=$pdo->prepare('DELETE FROM request_limits_v2 WHERE window_start < ?'); $q->execute([$limitAge]); $deletedLimits=$q->rowCount();
+        if($hasCrmLimits){$q=$pdo->prepare('DELETE FROM crm_login_limits_v3 WHERE window_start < ?');$q->execute([$limitAge]);$deletedCrmLimits=$q->rowCount();}
+        if($hasCrmAudit){$q=$pdo->prepare("DELETE a FROM crm_audit_v3 a LEFT JOIN requests_v2 r ON r.id=a.request_id WHERE a.created_at < ? AND (r.id IS NULL OR r.status NOT IN ('preservar','contratada'))");$q->execute([$age]);$deletedAudit=$q->rowCount();}
         $pdo->commit();
     } else { $pdo->rollBack(); }
-    echo json_encode(['modo'=>$apply?'aplicar':'simulacion','fecha_utc'=>gmdate('c'),'total_solicitudes'=>$total,'vencidas_90_dias'=>$expired,'vencidas_preservadas_o_revision'=>$held,'contadores_vencidos'=>$limits,'solicitudes_eliminadas'=>$deleted,'contadores_eliminados'=>$deletedLimits], JSON_UNESCAPED_UNICODE).PHP_EOL;
+    echo json_encode(['modo'=>$apply?'aplicar':'simulacion','fecha_utc'=>gmdate('c'),'total_solicitudes'=>$total,'vencidas_90_dias'=>$expired,'vencidas_preservadas_o_revision'=>$held,'contadores_vencidos'=>$limits,'solicitudes_eliminadas'=>$deleted,'contadores_eliminados'=>$deletedLimits,'crm_contadores_eliminados'=>$deletedCrmLimits,'crm_auditoria_eliminada'=>$deletedAudit], JSON_UNESCAPED_UNICODE).PHP_EOL;
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     fwrite(STDERR, "RETENCION_ERROR\n"); exit(1);

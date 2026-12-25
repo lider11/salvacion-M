@@ -12,7 +12,7 @@ Línea canónica: rama `main` (y PRs hacia ella).
 | Formulario de solicitudes | V2: nombre, teléfono y consentimiento expreso. QA Hostinger aprobada; despliegue selectivo pendiente |
 | Privacidad | Política 1.0 aprobada por el responsable el 25/12/2026; vigencia al activar producción |
 | Backend API PHP | API V2 probada con MySQL Hostinger; H03 conservada como legado de QA |
-| CRM | Pendiente |
+| CRM | Panel original recuperado y adaptado a V3; pruebas e instalación pendientes |
 | Producción | Sin cambios sin autorización expresa |
 
 **Decisión vigente del titular (2026-11-15): G3 y el SDD extenso quedan retirados como puertas globales de aprobación.** Su documentación y las antiguas evidencias QA son antecedentes, no requisitos activos de `main`. Cada entrega se verifica mediante criterios concretos y pruebas pertinentes; se mantienen los controles de seguridad, privacidad, accesibilidad y autorización de despliegue.

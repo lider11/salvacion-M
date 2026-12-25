@@ -1,5 +1,9 @@
 # Memoria canónica — Salvación M
 
+## 2026-12-25 — Panel administrativo recuperado y adaptado
+
+Se recuperó el CRM de noviembre con el hash registrado, se adaptó la interfaz y los controles a la tabla de solicitudes V3, se añadieron auditoría de accesos y límites por red/usuario. El CRM no altera ni recrea las solicitudes. Ver `docs/panel-administrativo.md`. Instalación QA y activación separadas.
+
 ## 2026-12-25 — Ampliación del formulario inicial (V3)
 
 Daniel solicita recuperar todos los campos originales; misma tabla y aplicación, migración aditiva, autorización separada para detalles opcionales y política 1.1 propuesta. V2 continúa activa hasta QA V3 y aprobación de la nueva política. Véase `docs/formulario-v3.md`. Validaciones y DOM simulado PASS; QA real pendiente.
