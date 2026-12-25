@@ -40,6 +40,9 @@ try{
  $row=cc_get($db,$id,true);
  expect($row!==null&&$row['stage']==='contratado'&&(string)$row['collected']==='100000','persistencia');
  expect(($row['status']??'')==='qa_sintetica','estado legal intacto');
+ expect((int)(cc_totals($db,true)['classified']??0)>=1,'indicadores');
+ expect(is_array(cc_breakdown($db,true)['stage']??null),'distribucion');
+ expect(is_array(cc_list($db,true,'contratado',1)['rows']??null),'listado');
  expect(cc_get($db,$id,false)===null,'aislamiento de datos sinteticos');
  expect(cc_save($db,$id,$sample,['username'=>'qa-commercial','role'=>'viewer'],true)===false,'bloquear no admin');
  $db->prepare('DELETE FROM requests_v2 WHERE id=? AND status=\'qa_sintetica\'')->execute([$id]);
