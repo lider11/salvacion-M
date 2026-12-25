@@ -8,7 +8,9 @@ src="$repo/crm/index.php"
 php -l "$src"
 if cmp -s "$src" "$dest"; then echo CRM_NAVEGADOR_YA_ACTUALIZADO; exit 0; fi
 # Only update the exact previously validated V3 file.
-if ! cmp -s "$dest" <(git -C "$repo" show 7af90dd6d1c865d68bf23f181f29687b92c89480:crm/index.php); then echo 'STOP: archivo activo no coincide; no sobrescribir'; exit 1; fi
+actual=$(git -C "$repo" hash-object --no-filters "$dest")
+expected=22ef3a188949d19cbace857c1cba07d9b72d3e08
+if [[ "$actual" != "$expected" ]]; then echo "STOP: archivo activo $actual no coincide con $expected; no sobrescribir"; exit 1; fi
 backup="$(mktemp "$root/private/crm-index-pre-browser.XXXXXXXX.php")"
 chmod 600 "$backup"
 cp "$dest" "$backup"
