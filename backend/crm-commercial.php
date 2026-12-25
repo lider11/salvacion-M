@@ -87,7 +87,7 @@ function cc_save(PDO $db,string $id,array $input,array $actor,bool $qa): bool {
         $q=$db->prepare('SELECT stage FROM crm_commercial_v1 WHERE request_id=? FOR UPDATE');$q->execute([$id]);$old=$q->fetchColumn();
         $q=$db->prepare('INSERT INTO crm_commercial_v1 (request_id,stage,source,campaign_code,first_contact_at,next_followup,fee_proposed,fee_contracted,collected,loss_reason,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE stage=VALUES(stage),source=VALUES(source),campaign_code=VALUES(campaign_code),first_contact_at=VALUES(first_contact_at),next_followup=VALUES(next_followup),fee_proposed=VALUES(fee_proposed),fee_contracted=VALUES(fee_contracted),collected=VALUES(collected),loss_reason=VALUES(loss_reason),updated_at=VALUES(updated_at)');
         $q->execute(array_merge([$id],array_values($values),[gmdate('Y-m-d H:i:s')]));
-        crm_audit($db,$actor['username'],'status_changed',$id,$old===false?null:'comercial:'.$old,'comercial:'.$values['stage']);
+        crm_audit($db,$actor['username'],'commercial_update',$id,$old===false?null:(string)$old,$values['stage']);
         if($own)$db->commit();return true;
     }catch(Throwable $e){if($own&&$db->inTransaction())$db->rollBack();throw $e;}
 }
