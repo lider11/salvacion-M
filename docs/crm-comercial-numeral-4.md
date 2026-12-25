@@ -1,0 +1,21 @@
+# Numeral 4 — CRM comercial (candidato QA v1)
+Estado: preparado; NO publicado y NO aprobado para producción. El portal y CRM operativos no se modifican.
+## Alcance del primer corte
+- Capa CRM privada para las solicitudes del formulario web, sin duplicar nombre, correo, teléfono, ciudad ni servicio.
+- Etapas comerciales conforme a auditoría (12); los registros históricos sin metadatos aparecen como «Sin clasificar». No se presume contratación ni se modifica el estado legal.
+- Procedencia manual y código de campaña sin PII; canal de entrada formulario; responsable Daniel.
+- Primer contacto en hora Bogotá almacenado UTC, próximo seguimiento y motivo categórico de no conversión. Promedio de respuesta y distribución por etapa/procedencia.
+- Honorarios propuestos, contratados y recaudo acumulado en COP entero separados. Contratado/recaudo requieren estado legal contratado; prueba sintética es excepción solo QA. No es un módulo contable, no sustituye expedientes ni soportes.
+- Acceso mismo Windows Hello, sesión, CSRF, origen exacto, noindex, CSP, sin exportaciones ni canales externos. Auditoría sin montos ni texto de campaña. No adjuntos, datos clínicos ni notas libres.
+- Tabla adicional crm_commercial_v1 con FK a requests_v2 ON DELETE CASCADE; conserva cron y estados legales. La eliminación de una solicitud deja sin metadatos personales derivados. No cambia registros existentes ni abre el formulario público.
+## Verificación QA
+En Hostinger, solo checkout privado separado desde el checkout actual:
+```bash
+cd ~/domains/salvacionm.site/private/sm-crm && git fetch origin feat/crm-comercial-numeral-4 && git worktree add --detach ../sm-crm-commercial-qa FETCH_HEAD && cd ../sm-crm-commercial-qa && php -l backend/crm-commercial.php && php -l crm/comercial.php && php -l crm/index.php && php -l tests/crm-commercial-qa.php && php tests/crm-commercial-qa.php
+```
+El test rechaza configuración no QA, compara DSN con producción sin imprimir secretos, comprueba nombre de BD QA, aplica únicamente CREATE TABLE en QA, verifica FK, inserta una fila de prueba única dentro de transacción, ejercita validación, guardado, aislamiento, no admin y cascada y revierte la transacción. Si no existe crm-qa-db.php, detener y revisar la configuración QA privada ya preservada. No recrear QA ni enviar POST de producción. Esperado QA_COMERCIAL_PASS. Validaciones visuales/HTTP del nuevo panel, privacidad y aprobación pendientes antes de desplegar.
+## Siguientes cortes
+1. Revisar y aprobar la finalidad de seguimiento comercial y datos económicos. La política 1.1 actual regula contacto inicial y separa asuntos contratados en expedientes; no se presumirá autorización para nuevas finalidades. Propuesta de adición: «Organizar el seguimiento de las solicitudes voluntarias, registrar su procedencia, fechas de contacto, etapa de atención y, cuando proceda, datos económicos estrictamente necesarios para evaluar propuestas y contratos. No autorizan publicidad o contacto promocional. Los asuntos contratados mantienen sus propios expedientes y condiciones de conservación. El titular puede ejercer sus derechos y solicitar la supresión conforme a las finalidades y obligaciones aplicables.» Revisar versión, retención y derechos antes de activación. No extender automáticamente el consentimiento de las solicitudes antiguas.
+2. Registro manual de consultas WhatsApp mediante evidencia de información y autorización, sin simular correos o consentimientos del formulario, sin copiar conversaciones ni historia clínica. Diseñar retención y deduplicación antes de ampliar la tabla. No importar contactos ni conectar APIs.
+3. Confirmación por correo: confirmar destinatario, alcance y texto; no enviar automáticamente ni reutilizar leads para campañas. Separa correos de servicio y marketing consentido.
+4. Prueba QA completa de sesión/passkey, cierre de producción por defecto, CSRF, aislamiento, registro, vista y actualización; revisar responsive. Solo tras aprobación explícita de Daniel y QA PASS preparar publicación selectiva con respaldo. Configuración privada crm-commercial-config.php debe contener enabled=true y approval_version=crm-commercial-v1 únicamente tras aprobar y verificar. No instalar en producción desde esta rama aún.
