@@ -6,7 +6,8 @@ if (!is_file($backend.'/crm-core.php')) {http_response_code(503);exit('CRM no co
 require_once $backend.'/crm-core.php';
 header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
-header('Referrer-Policy: no-referrer');
+// same-origin preserves the browser's Origin header on same-site POSTs; no referrer crosses origins.
+header('Referrer-Policy: same-origin');
 header('X-Frame-Options: DENY');
 header("Content-Security-Policy: default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 try { $config=crm_config();crm_session_start();$qa=$config['mode']==='qa'; }
@@ -15,8 +16,8 @@ $method=$_SERVER['REQUEST_METHOD']??'GET';
 $user=crm_current_user($config);$flash='';
 if(!in_array($method,['GET','POST'],true)){http_response_code(405);exit;}
 if ($method==='POST') {
-    if(isset($_SERVER['HTTP_ORIGIN'])&&$_SERVER['HTTP_ORIGIN']!=='https://salvacionm.site'){http_response_code(403);exit('Petición no autorizada.');}
-    if (!crm_token_valid($_POST['csrf']??null)) {http_response_code(403);exit('Petición no autorizada.');}
+    if(isset($_SERVER['HTTP_ORIGIN'])&&$_SERVER['HTTP_ORIGIN']!=='https://salvacionm.site'){http_response_code(403);exit('Petición no autorizada (origen).');}
+    if (!crm_token_valid($_POST['csrf']??null)) {http_response_code(403);exit('Sesión vencida o petición no autorizada. Abre el panel de nuevo.');}
     $action=is_string($_POST['action']??null)?$_POST['action']:'';
     if ($action==='login' && !$user) {
         $username=is_string($_POST['username']??null)?trim($_POST['username']):'';$password=is_string($_POST['password']??null)?$_POST['password']:'';
@@ -53,7 +54,7 @@ if($user){try { $db=crm_db($config);
     }
 }catch(Throwable $e){error_log('crm view failed');http_response_code(503);exit('CRM no disponible.');}}
 ?><!doctype html>
-<html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CRM privado | Salvación M</title><link rel="stylesheet" href="/crm/style.css"></head>
+<html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin"><title>CRM privado | Salvación M</title><link rel="stylesheet" href="/crm/style.css"></head>
 <body><main class="container"><header><h1>Salvación M <small>CRM privado</small></h1><?php if($user):?><form method="post" action="/crm/index.php"><input type="hidden" name="csrf" value="<?=crm_e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="logout"><button>Salir</button></form><?php endif;?></header>
 <?php if(!$user): ?>
 <section class="panel narrow" aria-labelledby="login-title"><h2 id="login-title">Acceso administrativo</h2><p>No ingreses credenciales en sitios distintos de la dirección oficial.</p><?php if($flash):?><p role="alert" class="error"><?=crm_e($flash)?></p><?php endif;?><form method="post" action="/crm/index.php"><input type="hidden" name="csrf" value="<?=crm_e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="login"><label>Usuario<input name="username" required autocomplete="username" maxlength="32"></label><label>Contraseña<input name="password" type="password" required maxlength="64" autocomplete="current-password"></label><button>Ingresar</button></form></section>
