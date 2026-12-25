@@ -2,15 +2,15 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(403);exit;}
 require __DIR__.'/crm-core.php';
-$mode=$argv[1]??'';$root=realpath($argv[2]??'');$repo=realpath(dirname(__DIR__));if(!$root||!$repo||!in_array($mode,['--qa','--activate'],true)){exit("USO: --qa /dominio /config_qa; --activate /dominio --approve-crm\n");}
+$mode=$argv[1]??'';$root=realpath($argv[2]??'');$repo=realpath(dirname(__DIR__));if(!$root||!$repo||!in_array($mode,['--qa','--resume-qa','--activate'],true)){exit("USO: --qa o --resume-qa /dominio /config_qa; --activate /dominio --approve-crm\n");}
 $private=realpath($root.'/private');$public=realpath($root.'/public_html');if(!$private||!$public||!str_starts_with($repo,$private.DIRECTORY_SEPARATOR)){exit("STOP: checkout privado requerido\n");}
 function ci_write(string $p,string $s,int $mode):void{$tmp=tempnam(dirname($p),'.crm-');if($tmp===false)throw new RuntimeException('temporal');if(!chmod($tmp,$mode)||file_put_contents($tmp,$s)!==strlen($s)||!rename($tmp,$p)){@unlink($tmp);throw new RuntimeException('escritura');}}
 function ci_config(array $c):string{return "<?php\ndeclare(strict_types=1);\nreturn ".var_export($c,true).";\n";}
 function ci_db(array $c):PDO{return new PDO($c['dsn'],$c['db_user'],$c['db_password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false]);}
 function ci_migrate(PDO $db,string $sql):void{foreach(explode(';',preg_replace('/^\s*--.*$/m','',$sql)) as $s)if(trim($s)!=='')$db->exec($s);}
-function ci_check(bool $v,string $name):void{if(!$v)throw new RuntimeException('QA: '.$name);}
+function ci_check(bool $v,string $name):void{if(!$v)throw new RuntimeException('QA: '.$name);echo 'PASS '.$name.PHP_EOL;}
 function ci_http(string $url,string $jar,?array $form=null):array{
- $h=curl_init($url);if($h===false)throw new RuntimeException('curl');$opts=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_COOKIEJAR=>$jar,CURLOPT_COOKIEFILE=>$jar,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>20,CURLOPT_HTTPHEADER=>['Cache-Control: no-cache']];if($form!==null){$opts[CURLOPT_POST]=true;$opts[CURLOPT_POSTFIELDS]=http_build_query($form,'','&',PHP_QUERY_RFC3986);$opts[CURLOPT_HTTPHEADER]=['Origin: https://salvacionm.site','Content-Type: application/x-www-form-urlencoded','Cache-Control: no-cache'];}curl_setopt_array($h,$opts);$html=curl_exec($h);$status=(int)curl_getinfo($h,CURLINFO_HTTP_CODE);curl_close($h);if(!is_string($html))throw new RuntimeException('HTTP no confirmado');return [$status,$html];
+ $h=curl_init($url);if($h===false)throw new RuntimeException('curl');$opts=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_COOKIEJAR=>$jar,CURLOPT_COOKIEFILE=>$jar,CURLOPT_CONNECTTIMEOUT=>10,CURLOPT_TIMEOUT=>20,CURLOPT_HTTPHEADER=>['Cache-Control: no-cache']];if($form!==null){$opts[CURLOPT_POST]=true;$opts[CURLOPT_POSTFIELDS]=http_build_query($form,'','&',PHP_QUERY_RFC3986);$opts[CURLOPT_HTTPHEADER]=['Origin: https://salvacionm.site','Content-Type: application/x-www-form-urlencoded','Cache-Control: no-cache'];}curl_setopt_array($h,$opts);$html=curl_exec($h);$status=(int)curl_getinfo($h,CURLINFO_HTTP_CODE);curl_close($h);if(!is_string($html))throw new RuntimeException('HTTP no confirmado');echo 'HTTP '.$status.PHP_EOL;return [$status,$html];
 }
 function ci_token(string $html):string{if(!preg_match('/name="csrf" value="([a-f0-9]{64})"/',$html,$m))throw new RuntimeException('CSRF ausente');return $m[1];}
 $jar=null;$qaConfigPath=$private.'/crm-qa-db.php';$configPath=$private.'/crm-config.php';$proof=$private.'/crm-qa-result.json';
@@ -18,18 +18,32 @@ try{
  $prod=require $private.'/intake-v3.php';if(!is_array($prod)||($prod['mode']??'')!=='production'||($prod['approved']??false)!==true)throw new RuntimeException('formulario V3 no activo');
  $sql=file_get_contents($repo.'/backend/migrations/crm_v3_mysql.sql');$bundle=['backend/crm-core.php'=>$root.'/backend/crm-core.php','crm/index.php'=>$public.'/crm/index.php','crm/style.css'=>$public.'/crm/style.css','crm/.htaccess'=>$public.'/crm/.htaccess'];
  $hash=hash_init('sha256');hash_update($hash,$sql);foreach($bundle as $src=>$dest)hash_update_file($hash,$repo.'/'.$src);$digest=hash_final($hash);
- if($mode==='--qa'){
-  if(is_file($configPath)||is_file($proof)||is_file($public.'/crm/index.php'))throw new RuntimeException('CRM ya instalado; no sobrescribir');
+ if(in_array($mode,['--qa','--resume-qa'],true)){
+  $resume=$mode==='--resume-qa';
+  if(is_file($proof))throw new RuntimeException('QA ya registrada; no repetir');
+  if(!$resume&&(is_file($configPath)||is_file($public.'/crm/index.php')))throw new RuntimeException('CRM ya instalado; utilizar --resume-qa');
+  foreach($bundle as $src=>$dest)if(is_link($dest)||(is_file($dest)&&(! $resume||hash_file('sha256',$repo.'/'.$src)!==hash_file('sha256',$dest))))throw new RuntimeException('archivo existente distinto: '.$src.'; no sobrescribir');
+  foreach([$configPath,$qaConfigPath] as $path)if(is_link($path))throw new RuntimeException('configuracion privada no regular');
   if(!function_exists('curl_init'))throw new RuntimeException('extension curl no disponible');
   $source=realpath($argv[3]??'');if(!$source||!str_starts_with($source,$private.DIRECTORY_SEPARATOR))throw new RuntimeException('config QA privada');$qa=require $source;
   if(!is_array($qa)||!in_array($qa['mode']??'',['qa','disabled'],true)||$qa['dsn']===$prod['dsn']||$qa['db_user']===$prod['db_user'])throw new RuntimeException('bases no separadas');
   $password=getenv('SM_CRM_PASSWORD');if(!is_string($password)||mb_strlen($password,'UTF-8')<16||strlen($password)>64)throw new RuntimeException('clave local de 16 a 64 caracteres ASCII o maximo 64 bytes');
   $cfg=['enabled'=>true,'mode'=>'qa','username'=>'daniel','password_hash'=>crm_password_hash($password),'throttle_key'=>bin2hex(random_bytes(32)),'auth_version'=>bin2hex(random_bytes(16))];
+  if(is_file($configPath)){
+    $cfg=require $configPath;
+    if(!is_array($cfg)||($cfg['mode']??'')!=='qa'||($cfg['enabled']??false)!==true||($cfg['username']??'')!=='daniel')throw new RuntimeException('configuracion no es QA; no modificar');
+    if(crm_authorize_user($cfg,'daniel',$password)===null)throw new RuntimeException('clave existente no coincide; utilizar clave inicial');
+  }
+  if(is_file($qaConfigPath)){
+    $prior=require $qaConfigPath;
+    if(!is_array($prior)||($prior['mode']??'')!=='qa'||($prior['dsn']??null)!==$qa['dsn']||($prior['db_user']??null)!==$qa['db_user'])throw new RuntimeException('configuracion QA existente distinta; no modificar');
+    $qa=$prior;
+  }
   ci_check(crm_authorize_user($cfg,'daniel',$password)!==null&&crm_authorize_user($cfg,'daniel','not-the-password')===null,'hash');
   $p=ci_db($qa);ci_migrate($p,$sql);$counts=crm_counts($p,true);ci_check(array_sum($counts)>0,'solicitud V3 sintetica');$r=crm_list($p,'',1,true)['rows'][0];$id=$r['id'];$old=$r['status'];ci_check(crm_uuid($id)&&crm_detail($p,$id,true)!==null,'detalle QA');
   if(!is_dir($private.'/crm-sessions')&&!mkdir($private.'/crm-sessions',0700))throw new RuntimeException('sesiones');chmod($private.'/crm-sessions',0700);
-  foreach($bundle as $src=>$dest){if(is_file($dest))throw new RuntimeException('archivo CRM ya existe');if(!is_dir(dirname($dest))&&!mkdir(dirname($dest),0755,true))throw new RuntimeException('carpeta');ci_write($dest,file_get_contents($repo.'/'.$src),str_starts_with($dest,$public.'/')?0644:0600);}
-  $qa['mode']='qa';ci_write($qaConfigPath,ci_config($qa),0600);ci_write($configPath,ci_config($cfg),0600);
+  foreach($bundle as $src=>$dest){if(is_file($dest))continue;if(!is_dir(dirname($dest))&&!mkdir(dirname($dest),0755,true))throw new RuntimeException('carpeta');ci_write($dest,file_get_contents($repo.'/'.$src),str_starts_with($dest,$public.'/')?0644:0600);}
+  $qa['mode']='qa';if(!is_file($qaConfigPath))ci_write($qaConfigPath,ci_config($qa),0600);if(!is_file($configPath))ci_write($configPath,ci_config($cfg),0600);
   $url='https://salvacionm.site/crm/index.php';$jar=tempnam($private,'crm-cookie-');if($jar===false)throw new RuntimeException('cookie');chmod($jar,0600);
   [$h,$html]=ci_http($url,$jar);ci_check($h===200&&str_contains($html,'Acceso administrativo')&&!str_contains($html,'Solicitudes recibidas'),'anonimo sin datos');
   [$h,$x]=ci_http($url,$jar,['action'=>'status','id'=>$id,'status'=>'contactada']);ci_check($h===403,'CSRF');$csrf=ci_token($html);
@@ -37,9 +51,15 @@ try{
   [$h,$x]=ci_http($url,$jar,['action'=>'login','csrf'=>$csrf,'username'=>'daniel','password'=>$password]);ci_check($h===303,'login');
   [$h,$x]=ci_http($url,$jar);ci_check($h===200&&str_contains($x,'Solicitudes recibidas')&&str_contains($x,'Modo QA'),'lista');
   [$h,$x]=ci_http($url.'?id='.$id,$jar);ci_check($h===200&&str_contains($x,'Prueba Sintetica'),'detalle');$csrf=ci_token($x);
-  [$h,$x]=ci_http($url,$jar,['action'=>'status','csrf'=>$csrf,'id'=>$id,'status'=>'contactada']);ci_check($h===303&&crm_detail($p,$id,true)['status']==='contactada','actualizacion');
-  // Restaurar únicamente la fila sintética revisada, conservando su auditoría.
-  [$h,$x]=ci_http($url,$jar,['action'=>'status','csrf'=>$csrf,'id'=>$id,'status'=>$old]);ci_check($h===303&&crm_detail($p,$id,true)['status']===$old,'restauracion QA');
+  // Probar un cambio real y devolver la fila sintética a su estado inicial, incluso si falla HTTP.
+  $next=$old==='contactada'?'qa_sintetica':'contactada';
+  try{
+    [$h,$x]=ci_http($url,$jar,['action'=>'status','csrf'=>$csrf,'id'=>$id,'status'=>$next]);ci_check($h===303&&crm_detail($p,$id,true)['status']===$next,'actualizacion');
+    [$h,$x]=ci_http($url,$jar,['action'=>'status','csrf'=>$csrf,'id'=>$id,'status'=>$old]);ci_check($h===303&&crm_detail($p,$id,true)['status']===$old,'restauracion QA');
+  }finally{
+    $row=crm_detail($p,$id,true);
+    if($row&&$row['status']!==$old){if(!crm_update_status($p,$id,$old,['username'=>'daniel','role'=>'admin'],true))throw new RuntimeException('restauracion QA pendiente');}
+  }
   [$h,$x]=ci_http($url,$jar,['action'=>'logout','csrf'=>$csrf]);ci_check($h===303,'logout');[$h,$x]=ci_http($url,$jar);ci_check($h===200&&!str_contains($x,'Solicitudes recibidas'),'sesion cerrada');
   @unlink($jar);$jar=null;$e=['ok'=>true,'sha256'=>$digest,'checks'=>['anonimo','csrf','clave incorrecta','login','listado','detalle','actualizacion','restauracion QA','logout'],'utc'=>gmdate('c')];ci_write($proof,json_encode($e,JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR),0600);echo "CRM_QA_APROBADA\n".json_encode($e).PHP_EOL;exit;
  }
