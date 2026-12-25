@@ -254,3 +254,11 @@ Daniel solicita recuperar todos los campos originales; misma tabla y aplicación
 **Decisión histórica:** línea limpia en `reinicio-2026-desde-cero` preservando historial de `main`. Motivó el corte con artefactos operativos previos.
 
 **Nota 2026-11-11:** esa rama queda histórica tras la unificación; el trabajo activo vuelve a `main` con proceso simplificado.
+
+## 2026-12-25 — Formulario V3, CRM y acceso sin contraseña
+
+**Estado operativo:** formulario V3 y política de privacidad 1.1 aprobados y desplegados en Hostinger; UUID de prueba sintética cotejado en QA. Migración aditiva de `requests_v2`, bases QA y producción separadas. CRM original recuperado, adaptado a la misma tabla, probado y activado tras aprobación. Windows Hello / WebAuthn operativo y confirmado por el titular. El acceso anónimo no muestra solicitudes; login legado, registro no autorizado y aserción sin desafío se rechazan.
+
+**Repositorio:** PR #24 (V2), #25 (V3) y #26 (CRM/Windows Hello), ramas relacionadas conservadas. Commit funcional desplegado: `9ece5c4a20b89a99e97a51c8d70a4ed1a59f1eab`. El responsable autorizó consolidación en `main` el 25/12/2026, sin reinstalación ni cambios en datos privados. Documentación actual: `docs/formulario-v3.md` y `docs/panel-administrativo.md`.
+
+**Pendiente real:** verificar ejecución del cron de retención en hPanel. Mantener evidencia privada y no compartir información de clientes.
