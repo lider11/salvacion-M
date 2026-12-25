@@ -4,30 +4,24 @@ declare(strict_types=1);
 $backend = dirname(__DIR__,2).'/backend';
 if (!is_file($backend.'/crm-core.php')) {http_response_code(503);exit('CRM no configurado.');}
 require_once $backend.'/crm-core.php';
+require_once $backend.'/crm-passkey.php';
 header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
 // same-origin preserves the browser's Origin header on same-site POSTs; no referrer crosses origins.
 header('Referrer-Policy: same-origin');
 header('X-Frame-Options: DENY');
-header("Content-Security-Policy: default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 try { $config=crm_config();crm_session_start();$qa=$config['mode']==='qa'; }
 catch(Throwable $e){error_log('crm initialization failed');http_response_code(503);exit('CRM no disponible.');}
 $method=$_SERVER['REQUEST_METHOD']??'GET';
-$user=crm_current_user($config);$flash='';
+$user=crm_current_user($config);if(!crm_pk_session_valid()){$user=null;unset($_SESSION['crm_user'],$_SESSION['crm_auth_version']);}$flash='';
 if(!in_array($method,['GET','POST'],true)){http_response_code(405);exit;}
 if ($method==='POST') {
     if(isset($_SERVER['HTTP_ORIGIN'])&&$_SERVER['HTTP_ORIGIN']!=='https://salvacionm.site'){http_response_code(403);exit('Petición no autorizada (origen).');}
     if (!crm_token_valid($_POST['csrf']??null)) {http_response_code(403);exit('Sesión vencida o petición no autorizada. Abre el panel de nuevo.');}
     $action=is_string($_POST['action']??null)?$_POST['action']:'';
-    if ($action==='login' && !$user) {
-        $username=is_string($_POST['username']??null)?trim($_POST['username']):'';$password=is_string($_POST['password']??null)?$_POST['password']:'';
-        if(!preg_match('/^[a-z][a-z0-9_]{2,31}$/D',$username))$username='invalid';
-        try{
-            $db=crm_db($config);
-            if(!crm_attempt($db,$username,$config['throttle_key'],$_SERVER['REMOTE_ADDR']??'')){http_response_code(429);$flash='Demasiados intentos. Espera 15 minutos.';}
-            else{$match=crm_authorize_user($config,$username,$password);if($match){crm_audit($db,$match['username'],'login');session_regenerate_id(true);$_SESSION['crm_user']=$match;$_SESSION['crm_start']=time();$_SESSION['crm_last']=time();$_SESSION['crm_auth_version']=$config['auth_version'];$_SESSION['csrf']=bin2hex(random_bytes(32));header('Location: /crm/index.php',true,303);exit;}$flash='Credenciales incorrectas.';http_response_code(401);}
-        }catch(Throwable $e){error_log('crm login failed');$flash='Acceso temporalmente no disponible.';http_response_code(503);}
-    } elseif ($action==='logout' && $user) {
+    if (str_starts_with($action,'pk_')&&!$user) {crm_pk_dispatch($config,$action,$_POST);}
+    if ($action==='logout' && $user) {
         $_SESSION=[];setcookie(session_name(),'', ['expires'=>time()-3600,'path'=>'/crm','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);session_destroy();
         header('Location: /crm/index.php',true,303);exit;
     } elseif ($action==='status' && $user) {
@@ -57,7 +51,7 @@ if($user){try { $db=crm_db($config);
 <html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin"><title>CRM privado | Salvación M</title><link rel="stylesheet" href="/crm/style.css"></head>
 <body><main class="container"><header><h1>Salvación M <small>CRM privado</small></h1><?php if($user):?><form method="post" action="/crm/index.php"><input type="hidden" name="csrf" value="<?=crm_e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="logout"><button>Salir</button></form><?php endif;?></header>
 <?php if(!$user): ?>
-<section class="panel narrow" aria-labelledby="login-title"><h2 id="login-title">Acceso administrativo</h2><p>No ingreses credenciales en sitios distintos de la dirección oficial.</p><?php if($flash):?><p role="alert" class="error"><?=crm_e($flash)?></p><?php endif;?><form method="post" action="/crm/index.php"><input type="hidden" name="csrf" value="<?=crm_e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="login"><label>Usuario<input name="username" required autocomplete="username" maxlength="32"></label><label>Contraseña<input name="password" type="password" required maxlength="64" autocomplete="current-password"></label><button>Ingresar</button></form></section>
+<section class="panel narrow" aria-labelledby="login-title"><h2 id="login-title">Acceso administrativo</h2><p>Acceso exclusivo con Windows Hello o una llave de acceso de tu dispositivo. No se solicita contraseña.</p><p id="pk-message" role="status" aria-live="polite"></p><input type="hidden" id="pk-csrf" value="<?=crm_e($_SESSION['csrf'])?>"><button type="button" id="pk-button">Entrar con Windows Hello</button><noscript>Activa JavaScript para usar el acceso privado.</noscript></section><script src="/crm/passkey.js" defer></script>
 <?php elseif($detail): ?>
 <nav><a href="/crm/index.php">Volver a solicitudes</a></nav><section class="panel"><h2>Solicitud <?=crm_e($detail['id'])?></h2><dl><?php foreach(['created_at'=>'Fecha (UTC)','nombre'=>'Nombre','email'=>'Correo','telefono'=>'Teléfono','ciudad'=>'Ciudad','servicio'=>'Categoría','descripcion'=>'Descripción','privacy_version'=>'Versión de privacidad','consented_at'=>'Consentimiento de contacto (UTC)','detalle_consented_at'=>'Autorización de detalle (UTC)','status'=>'Estado'] as $k=>$label):?><dt><?=crm_e($label)?></dt><dd class="wrap"><?=nl2br(crm_e((string)($detail[$k]??'—')))?></dd><?php endforeach;?></dl>
 <?php if($user['role']==='admin'):?><h3>Actualizar estado</h3><form method="post" action="/crm/index.php"><input type="hidden" name="csrf" value="<?=crm_e($_SESSION['csrf'])?>"><input type="hidden" name="action" value="status"><input type="hidden" name="id" value="<?=crm_e($detail['id'])?>"><label>Estado<select name="status" required><?php foreach(crm_states($qa) as $value=>$label):?><option value="<?=crm_e($value)?>" <?=$detail['status']===$value?'selected':''?>><?=crm_e($label)?></option><?php endforeach;?></select></label><button>Guardar estado</button></form><?php endif;?></section>
