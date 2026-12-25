@@ -38,6 +38,7 @@ Configuración y despliegue backend: `docs/backend-hostinger.md`.
 ## Producción Hostinger — V3 y CRM
 
 - Portal público: https://salvacionm.site/
+- Correo institucional: info@salvacionm.site
 - Panel administrativo privado: https://salvacionm.site/crm/index.php
 - `main` es la línea canónica; los cambios se desarrollan y prueban antes de una publicación autorizada.
 - Conservar el checkout de GitHub dentro de `private`, **nunca** clonar todo el repositorio dentro de `public_html`. Configuraciones y datos operativos no pertenecen a GitHub.

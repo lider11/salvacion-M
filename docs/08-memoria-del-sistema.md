@@ -262,3 +262,5 @@ Daniel solicita recuperar todos los campos originales; misma tabla y aplicación
 **Repositorio:** PR #24 (V2), #25 (V3) y #26 (CRM/Windows Hello), ramas relacionadas conservadas. Commit funcional desplegado: `9ece5c4a20b89a99e97a51c8d70a4ed1a59f1eab`. El responsable autorizó consolidación en `main` el 25/12/2026, sin reinstalación ni cambios en datos privados. Documentación actual: `docs/formulario-v3.md` y `docs/panel-administrativo.md`.
 
 **Pendiente real:** verificar ejecución del cron de retención en hPanel. Mantener evidencia privada y no compartir información de clientes.
+
+**Contacto institucional (25/12/2026):** el titular informó que configuró `info@salvacionm.site` y autorizó sustituir el correo anterior en la página y en la política 1.1. Cambio aislado, sin modificación de finalidad, autorización, retención ni base de datos.
