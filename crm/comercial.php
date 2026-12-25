@@ -21,7 +21,7 @@ try {
     require_once $backend.'/crm-commercial.php';
     $db=crm_db($config);
 }catch(Throwable $e){http_response_code(503);exit('Módulo comercial no disponible.');}
-$method=$_SERVER['REQUEST_METHOD']??'GET';$error='';$detail=null;$rows=[];$more=false;$page=1;$stage='';$totals=[];
+$method=$_SERVER['REQUEST_METHOD']??'GET';$error='';$detail=null;$rows=[];$more=false;$page=1;$stage='';$totals=[];$breakdown=[];
 if(!in_array($method,['GET','POST'],true)){http_response_code(405);exit;}
 if($method==='POST'){
     if(($_SERVER['HTTP_ORIGIN']??'')!=='https://salvacionm.site'||!crm_token_valid($_POST['csrf']??null)){http_response_code(403);exit('Petición no autorizada.');}
@@ -41,12 +41,12 @@ try{
         $stage=is_string($_GET['stage']??null)?$_GET['stage']:'';
         if($stage!==''&&$stage!=='sin_clasificar'&&!isset(cc_stages()[$stage]))$stage='';
         $page=max(1,min(10000,filter_var($_GET['pagina']??1,FILTER_VALIDATE_INT)?:1));
-        $totals=cc_totals($db,$qa);$list=cc_list($db,$qa,$stage,$page);$rows=$list['rows'];$more=$list['more'];
+        $totals=cc_totals($db,$qa);$breakdown=cc_breakdown($db,$qa);$list=cc_list($db,$qa,$stage,$page);$rows=$list['rows'];$more=$list['more'];
         crm_audit($db,$user['username'],'list_view');
     }
 }catch(Throwable $e){http_response_code(503);exit('Módulo comercial no disponible.');}
 function cc_h(mixed $v):string{return crm_e((string)($v??''));}
-function cc_money(mixed $v):string{return '$ '.number_format((float)($v??0),0,',','.');}
+function cc_money(mixed $v):string{$digits=(string)($v??'0');return '$ '.preg_replace('/\B(?=(\d{3})+(?!\d))/','.',explode('.',$digits,2)[0]);}
 function cc_select(string $name,array $options,string $current):void{
     echo '<select name="'.cc_h($name).'">';
     foreach($options as $key=>$label)echo '<option value="'.cc_h($key).'"'.($key===$current?' selected':'').'>'.cc_h($label).'</option>';
@@ -78,6 +78,8 @@ function cc_select(string $name,array $options,string $current):void{
 <section class="panel"><h2>Indicadores comerciales</h2><div class="cards">
 <?php foreach(['Solicitudes'=>(int)($totals['total']??0),'Clasificadas'=>(int)($totals['classified']??0),'Honorarios propuestos'=>cc_money($totals['proposed']??0),'Honorarios contratados'=>cc_money($totals['contracted']??0),'Recaudo confirmado'=>cc_money($totals['collected']??0),'Respuesta promedio'=>isset($totals['avg_response'])?round((float)$totals['avg_response']).' min':'Sin datos','Seguimientos vencidos/hoy'=>(int)($totals['due']??0)] as $label=>$value):?><div class="card"><strong><?=cc_h($value)?></strong><span><?=cc_h($label)?></span></div><?php endforeach;?>
 </div><p>Totales sobre registros conservados, no equivalen a contabilidad. Los valores se registran manualmente.</p>
+<h3>Distribución por etapa</h3><div class="cards"><?php foreach($breakdown['stage']??[] as $m):?><div class="card"><strong><?=cc_h($m['total'])?></strong><span><?=cc_h(cc_stages()[$m['metric']]??'Sin clasificar')?></span></div><?php endforeach;?></div>
+<h3>Procedencia de solicitudes</h3><div class="cards"><?php foreach($breakdown['source']??[] as $m):?><div class="card"><strong><?=cc_h($m['total'])?></strong><span><?=cc_h(cc_sources()[$m['metric']]??'Sin identificar')?></span></div><?php endforeach;?></div>
 <form method="get" action="/crm/comercial.php" class="filters"><label>Etapa <?php cc_select('stage',[''=>'Todas','sin_clasificar'=>'Sin clasificar']+cc_stages(),$stage);?></label><button>Filtrar</button></form><div class="table-wrap"><table><caption>Solicitudes ingresadas por formulario web</caption><thead><tr><th>Ingreso (UTC)</th><th>Nombre</th><th>Etapa</th><th>Procedencia</th><th>Seguimiento</th><th>Detalle</th></tr></thead><tbody>
 <?php foreach($rows as $row):?><tr><td><?=cc_h($row['created_at'])?></td><td><?=cc_h($row['nombre'])?></td><td><?=cc_h(cc_stages()[$row['stage']??'']??'Sin clasificar')?></td><td><?=cc_h(cc_sources()[$row['source']??'']??'Sin identificar')?></td><td><?=cc_h($row['next_followup']??'—')?></td><td><a href="/crm/comercial.php?id=<?=cc_h($row['id'])?>">Gestionar</a></td></tr><?php endforeach;?>
 </tbody></table></div><nav><?php if($page>1):?><a href="?stage=<?=rawurlencode($stage)?>&amp;pagina=<?=$page-1?>">Anterior</a> <?php endif;?>Página <?=$page?> <?php if($more):?><a href="?stage=<?=rawurlencode($stage)?>&amp;pagina=<?=$page+1?>">Siguiente</a><?php endif;?></nav></section>
