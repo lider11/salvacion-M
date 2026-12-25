@@ -5,6 +5,7 @@ if(PHP_SAPI!=='cli'){http_response_code(403);exit;}
 require_once __DIR__.'/../backend/crm-commercial.php';
 function expect(bool $b,string $test):void{if(!$b)throw new RuntimeException($test);}
 function rejects(callable $f,string $test):void{try{$f();}catch(InvalidArgumentException $e){return;}throw new RuntimeException($test);}
+$phase='configuracion QA';
 try{
  $root=realpath(dirname(__DIR__,3));$private=$root?realpath($root.'/private'):false;
  if(!$private||!str_starts_with(__DIR__,$private.DIRECTORY_SEPARATOR))throw new RuntimeException('checkout privado requerido');
@@ -18,10 +19,10 @@ try{
  $db->exec("SET time_zone='+00:00'");
  $ddl=file_get_contents(__DIR__.'/../backend/migrations/20261225_crm_commercial_v1.sql');
  if($ddl===false)throw new RuntimeException('migracion no encontrada');
- $db->exec($ddl);
+ $phase='migracion QA';$db->exec($ddl);
  $q=$db->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE() AND table_name='crm_commercial_v1' AND referenced_table_name='requests_v2' AND delete_rule='CASCADE'");
  expect((int)$q->fetchColumn()===1,'retencion cascade');
- $db->beginTransaction();
+ $phase='pruebas sinteticas';$db->beginTransaction();
  $id=sprintf('%08s-%04s-4%03s-8%03s-%012s',bin2hex(random_bytes(4)),bin2hex(random_bytes(2)),substr(bin2hex(random_bytes(2)),0,3),substr(bin2hex(random_bytes(2)),0,3),bin2hex(random_bytes(6)));
  $entered=gmdate('Y-m-d H:i:s',time()-3600);
  $stmt=$db->prepare("INSERT INTO requests_v2 (id,created_at,nombre,email,telefono,privacy_version,consented_at,status) VALUES (?,?,?,'commercial-test@example.invalid',NULL,'sm-intake-v3-1.1',?,'qa_sintetica')");
@@ -46,4 +47,4 @@ try{
  expect((int)$check->fetchColumn()===0,'borrado en cascada');
  $db->rollBack();
  echo "QA_COMERCIAL_PASS — validación, persistencia, aislamiento, cascada; transacción revertida.\n";
-}catch(Throwable $e){if(isset($db)&&$db->inTransaction())$db->rollBack();fwrite(STDERR,"QA_COMERCIAL_FAIL\n");exit(1);}
+}catch(Throwable $e){if(isset($db)&&$db->inTransaction())$db->rollBack();fwrite(STDERR,"QA_COMERCIAL_FAIL: ".$phase."\n");exit(1);}
