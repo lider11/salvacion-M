@@ -16,7 +16,7 @@ try{
  $next=str_replace($old,$new,$current);
  $backup=$private.'/respaldo-crm-qa-link-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));
  if(!mkdir($backup,0700)||file_put_contents($backup.'/index.php',$current)!==strlen($current)||!chmod($backup.'/index.php',0600))throw new RuntimeException('respaldo');
- $tmp=tempnam($crm,'.qa-link-');
+ $tmp=tempnam($backup,'.qa-link-');
  if(!$tmp||!chmod($tmp,0600)||file_put_contents($tmp,$next)!==strlen($next)||file_get_contents($tmp)!==$next||file_get_contents($p)!==$current)throw new RuntimeException('temporal');
  $output=[];$result=1;exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($tmp),$output,$result);
  if($result!==0||!chmod($tmp,fileperms($p)&0777)||!rename($tmp,$p))throw new RuntimeException('lint o escritura');
