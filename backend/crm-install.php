@@ -2,7 +2,7 @@
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(403);exit;}
 require __DIR__.'/crm-core.php';
-$mode=$argv[1]??'';$root=realpath($argv[2]??'');$repo=realpath(dirname(__DIR__));if(!$root||!$repo||!in_array($mode,['--qa','--resume-qa','--activate'],true)){exit("USO: --qa o --resume-qa /dominio /config_qa; --activate /dominio --approve-crm\n");}
+$mode=$argv[1]??'';$root=realpath($argv[2]??'');$repo=realpath(dirname(__DIR__));if(!$root||!$repo||!in_array($mode,['--qa','--resume-qa','--upgrade-qa','--activate'],true)){exit("USO: --qa, --resume-qa o --upgrade-qa /dominio /config_qa; --activate /dominio --approve-crm\n");}
 $private=realpath($root.'/private');$public=realpath($root.'/public_html');if(!$private||!$public||!str_starts_with($repo,$private.DIRECTORY_SEPARATOR)){exit("STOP: checkout privado requerido\n");}
 function ci_write(string $p,string $s,int $mode):void{$tmp=tempnam(dirname($p),'.crm-');if($tmp===false)throw new RuntimeException('temporal');if(!chmod($tmp,$mode)||file_put_contents($tmp,$s)!==strlen($s)||!rename($tmp,$p)){@unlink($tmp);throw new RuntimeException('escritura');}}
 function ci_config(array $c):string{return "<?php\ndeclare(strict_types=1);\nreturn ".var_export($c,true).";\n";}
@@ -18,29 +18,48 @@ try{
  $prod=require $private.'/intake-v3.php';if(!is_array($prod)||($prod['mode']??'')!=='production'||($prod['approved']??false)!==true)throw new RuntimeException('formulario V3 no activo');
  $sql=file_get_contents($repo.'/backend/migrations/crm_v3_mysql.sql');$bundle=['backend/crm-core.php'=>$root.'/backend/crm-core.php','crm/index.php'=>$public.'/crm/index.php','crm/style.css'=>$public.'/crm/style.css','crm/.htaccess'=>$public.'/crm/.htaccess'];
  $hash=hash_init('sha256');hash_update($hash,$sql);foreach($bundle as $src=>$dest)hash_update_file($hash,$repo.'/'.$src);$digest=hash_final($hash);
- if(in_array($mode,['--qa','--resume-qa'],true)){
-  $resume=$mode==='--resume-qa';
+ if(in_array($mode,['--qa','--resume-qa','--upgrade-qa'],true)){
+  $resume=$mode==='--resume-qa';$upgrade=$mode==='--upgrade-qa';
   if(is_file($proof))throw new RuntimeException('QA ya registrada; no repetir');
-  if(!$resume&&(is_file($configPath)||is_file($public.'/crm/index.php')))throw new RuntimeException('CRM ya instalado; utilizar --resume-qa');
-  foreach($bundle as $src=>$dest)if(is_link($dest)||(is_file($dest)&&(! $resume||hash_file('sha256',$repo.'/'.$src)!==hash_file('sha256',$dest))))throw new RuntimeException('archivo existente distinto: '.$src.'; no sobrescribir');
+  if(!$resume&&!$upgrade&&(is_file($configPath)||is_file($public.'/crm/index.php')))throw new RuntimeException('CRM ya instalado; utilizar --resume-qa');
+  foreach($bundle as $src=>$dest)if(is_link($dest)||(!$upgrade&&is_file($dest)&&(!$resume||hash_file('sha256',$repo.'/'.$src)!==hash_file('sha256',$dest))))throw new RuntimeException('archivo existente distinto: '.$src.'; no sobrescribir');
   foreach([$configPath,$qaConfigPath] as $path)if(is_link($path))throw new RuntimeException('configuracion privada no regular');
   if(!function_exists('curl_init'))throw new RuntimeException('extension curl no disponible');
   $source=realpath($argv[3]??'');if(!$source||!str_starts_with($source,$private.DIRECTORY_SEPARATOR))throw new RuntimeException('config QA privada');$qa=require $source;
   if(!is_array($qa)||!in_array($qa['mode']??'',['qa','disabled'],true)||$qa['dsn']===$prod['dsn']||$qa['db_user']===$prod['db_user'])throw new RuntimeException('bases no separadas');
   $password=getenv('SM_CRM_PASSWORD');if(!is_string($password)||mb_strlen($password,'UTF-8')<16||strlen($password)>64)throw new RuntimeException('clave local de 16 a 64 caracteres ASCII o maximo 64 bytes');
   $cfg=['enabled'=>true,'mode'=>'qa','username'=>'daniel','password_hash'=>crm_password_hash($password),'throttle_key'=>bin2hex(random_bytes(32)),'auth_version'=>bin2hex(random_bytes(16))];
-  if(is_file($configPath)){
+  if(!$upgrade&&is_file($configPath)){
     $cfg=require $configPath;
     if(!is_array($cfg)||($cfg['mode']??'')!=='qa'||($cfg['enabled']??false)!==true||($cfg['username']??'')!=='daniel')throw new RuntimeException('configuracion no es QA; no modificar');
     if(crm_authorize_user($cfg,'daniel',$password)===null)throw new RuntimeException('clave existente no coincide; utilizar clave inicial');
   }
-  if(is_file($qaConfigPath)){
+  if(!$upgrade&&is_file($qaConfigPath)){
     $prior=require $qaConfigPath;
     if(!is_array($prior)||($prior['mode']??'')!=='qa'||($prior['dsn']??null)!==$qa['dsn']||($prior['db_user']??null)!==$qa['db_user'])throw new RuntimeException('configuracion QA existente distinta; no modificar');
     $qa=$prior;
   }
   ci_check(crm_authorize_user($cfg,'daniel',$password)!==null&&crm_authorize_user($cfg,'daniel','not-the-password')===null,'hash');
   $p=ci_db($qa);ci_migrate($p,$sql);$counts=crm_counts($p,true);ci_check(array_sum($counts)>0,'solicitud V3 sintetica');$r=crm_list($p,'',1,true)['rows'][0];$id=$r['id'];$old=$r['status'];ci_check(crm_uuid($id)&&crm_detail($p,$id,true)!==null,'detalle QA');
+  if($upgrade){
+    // Preserve the previous CRM outside public_html. No request table or production configuration is modified.
+    $backup=$private.'/respaldo-crm-previo-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(3));
+    if(!mkdir($backup,0700))throw new RuntimeException('respaldo privado no creado');
+    $moves=[$public.'/crm'=>$backup.'/crm-publico',$root.'/backend/crm-core.php'=>$backup.'/crm-core.php',$configPath=>$backup.'/crm-config.php',$qaConfigPath=>$backup.'/crm-qa-db.php',$private.'/crm-sessions'=>$backup.'/crm-sessions'];
+    $done=[];
+    try{
+      foreach($moves as $from=>$to){
+        if(is_link($from))throw new RuntimeException('ruta CRM simbolica; no sustituir');
+        if(!file_exists($from))continue;
+        if(!rename($from,$to))throw new RuntimeException('no se pudo respaldar componente CRM');
+        $done[$from]=$to;
+      }
+    }catch(Throwable $err){
+      foreach(array_reverse($done,true) as $from=>$to){if(!rename($to,$from))throw new RuntimeException('respaldo parcial; conservar '.basename($backup));}
+      throw $err;
+    }
+    echo 'RESPALDO_CRM_OK '.basename($backup).PHP_EOL;
+  }
   if(!is_dir($private.'/crm-sessions')&&!mkdir($private.'/crm-sessions',0700))throw new RuntimeException('sesiones');chmod($private.'/crm-sessions',0700);
   foreach($bundle as $src=>$dest){if(is_file($dest))continue;if(!is_dir(dirname($dest))&&!mkdir(dirname($dest),0755,true))throw new RuntimeException('carpeta');ci_write($dest,file_get_contents($repo.'/'.$src),str_starts_with($dest,$public.'/')?0644:0600);}
   $qa['mode']='qa';if(!is_file($qaConfigPath))ci_write($qaConfigPath,ci_config($qa),0600);if(!is_file($configPath))ci_write($configPath,ci_config($cfg),0600);
