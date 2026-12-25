@@ -3,3 +3,7 @@ Require all denied
 <Files "requests-v2.php">
     Require all granted
 </Files>
+
+<Files "requests-v3.php">
+    Require all granted
+</Files>

@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="./css/glass.css">
     <script src="./js/social.js" defer></script>
     <script src="./js/main.js" defer></script>
-    <script src="./js/formulario-v2.js?v=20261225-v1" defer></script>
+    <script src="./js/formulario-v3.js?v=20261225-v1.1" defer></script>
 </head>
 
 <body>
@@ -241,12 +241,11 @@
             <div class="container">
                 <h2 id="contacto-titulo" tabindex="-1">Solicita orientación</h2>
 
-                <p class="contacto-intro">Solicita una llamada de orientación. La consulta inicial es gratuita.</p>
-                <p class="contacto-aviso" id="contacto-privacidad">No incluyas historias clínicas, diagnósticos
-                    ni documentos médicos en esta solicitud inicial.</p>
-                <p class="contacto-bloqueo" id="contacto-disponibilidad">Solicita que te contactemos por teléfono. No incluyas información clínica.</p>
+                <p class="contacto-intro">Solicita orientación jurídica inicial gratuita. Los detalles del servicio son voluntarios.</p>
+                <p class="contacto-aviso" id="contacto-privacidad">No incluyas diagnósticos, nombres de medicamentos, datos clínicos, identificaciones, documentos ni datos de terceros. No se requieren para recibir orientación.</p>
+                <p class="contacto-bloqueo" id="contacto-disponibilidad">Versión ampliada en revisión. La recepción sigue deshabilitada hasta aprobar esta política.</p>
 
-                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="false" data-staging-synthetic="false" data-intake-enabled="true" data-intake-version="v2" data-site-origin="https://salvacionm.site" data-privacy-version="sm-intake-v2-1.0"
+                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="false" data-staging-synthetic="false" data-intake-enabled="false" data-intake-version="v3" data-site-origin="https://salvacionm.site" data-privacy-version="sm-intake-v3-1.1"
                     aria-describedby="contacto-disponibilidad contacto-privacidad" novalidate autocomplete="off">
                     <p class="contacto-requeridos">Los campos con <span aria-hidden="true">*</span> son
                         obligatorios.
@@ -269,27 +268,95 @@
                                 <p class="contacto-error" id="contacto-nombre-error" hidden></p>
                             </div>
                             <div class="contacto-campo">
-                                <label for="contacto-telefono">Teléfono de contacto <span class="req" aria-hidden="true">*</span></label>
-                                <input id="contacto-telefono" name="telefono" type="tel" required maxlength="25"
+                                <label for="contacto-email">Correo electrónico <span class="req"
+                                        aria-hidden="true">*</span></label>
+                                <input id="contacto-email" name="email" type="email" required maxlength="254"
+                                    autocomplete="email" aria-describedby="contacto-email-error">
+                                <p class="contacto-error" id="contacto-email-error" hidden></p>
+                            </div>
+                            <div class="contacto-campo">
+                                <label for="contacto-telefono">Teléfono <span class="optional">(opcional)</span></label>
+                                <input id="contacto-telefono" name="telefono" type="tel" maxlength="25"
                                     autocomplete="tel"
                                     aria-describedby="contacto-telefono-ayuda contacto-telefono-error">
-                                <small id="contacto-telefono-ayuda">Escribe 10 dígitos si tu número es colombiano, o el indicativo internacional con +.</small>
+                                <small id="contacto-telefono-ayuda">Si lo dejas, usa 7 a 15 dígitos; puedes incluir
+                                    +,
+                                    espacios o guiones.</small>
                                 <p class="contacto-error" id="contacto-telefono-error" hidden></p>
+                            </div>
+                            <div class="contacto-campo">
+                                <label for="contacto-ciudad">Ciudad o municipio <span
+                                        class="optional">(opcional)</span></label>
+                                <input id="contacto-ciudad" name="ciudad" type="text" maxlength="100"
+                                    autocomplete="address-level2" aria-describedby="contacto-ciudad-error">
+                                <p class="contacto-error" id="contacto-ciudad-error" hidden></p>
                             </div>
                         </div>
                     </fieldset>
+                    <fieldset class="contacto-servicios" aria-describedby="contacto-servicio-error" disabled>
+                        <legend>¿Sobre qué servicio necesitas orientación? <span class="optional">(opcional)</span></legend>
+                        <div class="contacto-servicios-grid">
+                            <label class="contacto-opcion">
+                                <input id="contacto-servicio-negacion" type="radio" name="servicio" value="negacion">
+                                <span><strong>Negación de servicios</strong><small>Te niegan un tratamiento o
+                                        procedimiento.</small></span>
+                            </label>
+                            <label class="contacto-opcion">
+                                <input id="contacto-servicio-medicamentos" type="radio" name="servicio"
+                                    value="medicamentos">
+                                <span><strong>Medicamentos</strong><small>Retraso o falta de entrega de
+                                        medicamentos.</small></span>
+                            </label>
+                            <label class="contacto-opcion">
+                                <input id="contacto-servicio-citas" type="radio" name="servicio" value="citas">
+                                <span><strong>Citas y autorizaciones</strong><small>Demoras con citas, especialistas
+                                        o
+                                        autorizaciones.</small></span>
+                            </label>
+                            <label class="contacto-opcion">
+                                <input id="contacto-servicio-incapacidades" type="radio" name="servicio"
+                                    value="incapacidades">
+                                <span><strong>Incapacidades y prestaciones</strong><small>Dudas sobre incapacidades
+                                        u
+                                        otras prestaciones.</small></span>
+                            </label>
+                            <label class="contacto-opcion">
+                                <input id="contacto-servicio-eps-ips" type="radio" name="servicio" value="eps-ips">
+                                <span><strong>Dificultades con EPS o IPS</strong><small>Barreras con tu entidad o
+                                        centro
+                                        de atención.</small></span>
+                            </label>
+                            <label class="contacto-opcion">
+                                <input id="contacto-servicio-reclamacion" type="radio" name="servicio"
+                                    value="reclamacion">
+                                <span><strong>Rutas de reclamación</strong><small>Quieres saber qué canales o
+                                        alternativas existen.</small></span>
+                            </label>
+                        </div>
+                        <label class="contacto-opcion"><input type="radio" name="servicio" value=""> Prefiero no indicar</label>
+                        <p class="contacto-error" id="contacto-servicio-error" hidden></p>
+                    </fieldset>
+                    <div class="contacto-campo">
+                        <label for="contacto-descripcion">Descripción administrativa breve <span class="optional">(opcional)</span></label>
+                        <textarea id="contacto-descripcion" name="descripcion" rows="4" maxlength="500" disabled
+                            aria-describedby="contacto-descripcion-ayuda contacto-descripcion-error"></textarea>
+                        <small id="contacto-descripcion-ayuda">Describe únicamente el trámite o tipo de orientación. Máximo 500 caracteres. No incluyas información médica o identificaciones.</small>
+                        <p class="contacto-error" id="contacto-descripcion-error" hidden></p>
+                    </div>
                     <div class="contacto-autorizacion">
                         <label>
                             <input id="contacto-consentimiento" name="consentimiento" type="checkbox" required disabled
                                 aria-describedby="contacto-politica-estado">
-                            <span>Autorizo el tratamiento de mi nombre y teléfono para que Salvación M me contacte en respuesta a esta solicitud, conforme a la <a href="./privacidad.html">política de tratamiento de datos</a>.</span>
+                            <span>Autorizo el tratamiento de mi nombre, correo y, si los proporciono, teléfono y ciudad, para atender mi solicitud, conforme a la <a href="./privacidad.html">política de tratamiento de datos</a>.</span>
                         </label>
-                        <p id="contacto-politica-estado" role="status" aria-live="polite">Marca la casilla únicamente si autorizas el tratamiento para atender esta solicitud.</p>
+                        <p id="contacto-politica-estado" role="status">La autorización es necesaria para registrar la solicitud.</p>
                         <p class="contacto-error" id="contacto-consentimiento-error" hidden></p>
+                        <label><input id="contacto-detalle-consentimiento" name="detalle_consentimiento" type="checkbox" disabled> Si elegí un servicio o agregué una descripción, autorizo expresamente ese tratamiento voluntario, incluso si permite inferir información relacionada con mi salud. Puedo omitir ambos campos y recibir orientación. No autorizo el envío de información clínica.</label>
+                        <p class="contacto-error" id="contacto-detalle_consentimiento-error" hidden></p>
                     </div>
                     <div class="contacto-acciones">
                         <button class="contacto-revisar" type="button" hidden>Revisar mi solicitud</button>
-                        <button class="contacto-enviar" type="submit" disabled style="background:#102a43;color:#fff;border-color:#102a43;cursor:pointer"
+                        <button class="contacto-enviar" type="submit" disabled
                             aria-describedby="contacto-disponibilidad">Enviar solicitud</button>
                     </div>
                     <p id="contacto-estado" class="contacto-estado" role="status" aria-atomic="true" hidden></p>

@@ -49,7 +49,7 @@
 // El servidor local habilita pruebas; el HTML público conserva la vista previa.
 (() => {
   const form = document.getElementById('orientacion-form');
-  if (!form || form.dataset.intakeVersion === 'v2') return;
+  if (!form || ['v2','v3'].includes(form.dataset.intakeVersion)) return;
   const localVersion = document.querySelector('meta[name="salvacion-local-privacy"]')?.content;
   const local = Boolean(localVersion) && ['127.0.0.1', 'localhost'].includes(location.hostname);
   const submit = form.querySelector('.contacto-enviar');

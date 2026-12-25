@@ -1,5 +1,9 @@
 # Memoria canónica — Salvación M
 
+## 2026-12-25 — Ampliación del formulario inicial (V3)
+
+Daniel solicita recuperar todos los campos originales; misma tabla y aplicación, migración aditiva, autorización separada para detalles opcionales y política 1.1 propuesta. V2 continúa activa hasta QA V3 y aprobación de la nueva política. Véase `docs/formulario-v3.md`. Validaciones y DOM simulado PASS; QA real pendiente.
+
 ## 2026-12-25 — Reconciliación GitHub / Hostinger del formulario V2
 
 - Fuente canónica: `main` (base fd45d0d). Se conserva hero, animaciones, estilos, servicios y navegación. Únicamente se sustituye el formulario legado por contacto mínimo (nombre, teléfono, consentimiento), se actualiza la política y se concatena el controlador V2 independiente del legado.
