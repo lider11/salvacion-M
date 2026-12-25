@@ -1,1 +1,5 @@
 Options -Indexes
+Require all denied
+<Files "requests-v2.php">
+    Require all granted
+</Files>

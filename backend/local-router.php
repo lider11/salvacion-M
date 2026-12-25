@@ -17,7 +17,7 @@ header('X-Content-Type-Options: nosniff');
 if ($path === '/api/requests.php') { require $root . '/api/requests.php'; exit; }
 if ($path === '/' || $path === '/index.html') {
     header('Content-Type: text/html; charset=utf-8');
-    $html = file_get_contents($root . '/index.html');
+    $html = file_get_contents($root . '/tests/fixtures/h03-index.html');
     echo str_replace('<head>', '<head><meta name="salvacion-local-privacy" content="' . htmlspecialchars($config['privacy_notice_version'], ENT_QUOTES, 'UTF-8') . '">', $html);
     exit;
 }

@@ -9,9 +9,9 @@ Línea canónica: rama `main` (y PRs hacia ella).
 | Pieza | Estado |
 | --- | --- |
 | Landing pública (HTML/CSS/JS) | En progreso — hero, 6 servicios interactivos, nosotros, proceso, footer de contacto |
-| Formulario de solicitudes | Envío y persistencia SQLite en servidor local de pruebas; el HTML público permanece en vista previa |
-| Privacidad | Borrador jurídico amplio (`privacidad.html`); pendiente aprobación |
-| Backend API PHP | Persistencia local probada con SQLite y MySQL 8; pendiente configuración y despliegue en Hostinger |
+| Formulario de solicitudes | V2: nombre, teléfono y consentimiento expreso. QA Hostinger aprobada; despliegue selectivo pendiente |
+| Privacidad | Política 1.0 aprobada por el responsable el 25/12/2026; vigencia al activar producción |
+| Backend API PHP | API V2 probada con MySQL Hostinger; H03 conservada como legado de QA |
 | CRM | Pendiente |
 | Producción | Sin cambios sin autorización expresa |
 
@@ -35,7 +35,11 @@ Detalle de arquitectura: `docs/arquitectura-inicial.md`.
 Marca y diseño: `docs/ADN-MAESTRO-V2.md`, `docs/SISTEMA-DISENO-V2.md`.
 Configuración y despliegue backend: `docs/backend-hostinger.md`.
 
-## Probar el formulario en este equipo
+## Despliegue Hostinger — V2
+
+Usar un checkout de GitHub dentro de `private`, nunca clonar todo el repositorio dentro de `public_html`. El asistente `backend/deploy-v2.php` copia únicamente el sitio público, conserva configuraciones y bases independientes, y requiere confirmación de la tarea de retención. Ver `docs/despliegue-v2.md`.
+
+## Probar el formulario H03 histórico en este equipo
 
 Desde PowerShell, ejecuta `.\iniciar-local.ps1` y abre `http://127.0.0.1:8088/#contacto`.
 Usa solo datos ficticios. El servidor usa PHP y SQLite, confirma el guardado con un identificador y conserva los registros fuera de la carpeta pública.

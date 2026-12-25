@@ -13,10 +13,12 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Salvación M | Orientación en salud">
     <meta property="og:locale" content="es_CO">
+    <meta property="og:url" content="https://salvacionm.site/">
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/glass.css">
     <script src="./js/social.js" defer></script>
     <script src="./js/main.js" defer></script>
+    <script src="./js/formulario-v2.js?v=20261225-v1" defer></script>
 </head>
 
 <body>
@@ -239,15 +241,12 @@
             <div class="container">
                 <h2 id="contacto-titulo" tabindex="-1">Solicita orientación</h2>
 
-                <p class="contacto-intro">Cuéntanos tu situación. La consulta inicial es gratuita.</p>
+                <p class="contacto-intro">Solicita una llamada de orientación. La consulta inicial es gratuita.</p>
                 <p class="contacto-aviso" id="contacto-privacidad">No incluyas historias clínicas, diagnósticos
                     ni documentos médicos en esta solicitud inicial.</p>
-                <p class="contacto-bloqueo" id="contacto-disponibilidad"><strong>Vista previa: envío no
-                        disponible.</strong> La recepción segura y la política de tratamiento de datos están
-                    pendientes de verificación. Usa solo datos ficticios; no incluyas datos personales ni
-                    información médica sensible.</p>
+                <p class="contacto-bloqueo" id="contacto-disponibilidad">Solicita que te contactemos por teléfono. No incluyas información clínica.</p>
 
-                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="true"
+                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="false" data-staging-synthetic="false" data-intake-enabled="true" data-intake-version="v2" data-site-origin="https://salvacionm.site" data-privacy-version="sm-intake-v2-1.0"
                     aria-describedby="contacto-disponibilidad contacto-privacidad" novalidate autocomplete="off">
                     <p class="contacto-requeridos">Los campos con <span aria-hidden="true">*</span> son
                         obligatorios.
@@ -256,7 +255,7 @@
                         <p><strong>Revisa estos campos para continuar:</strong></p>
                         <ul></ul>
                     </div>
-                    <fieldset class="contacto-datos">
+                    <fieldset class="contacto-datos" disabled>
                         <legend>Datos de contacto</legend>
                         <div class="contacto-campos">
                             <div class="contacto-campo">
@@ -270,99 +269,27 @@
                                 <p class="contacto-error" id="contacto-nombre-error" hidden></p>
                             </div>
                             <div class="contacto-campo">
-                                <label for="contacto-email">Correo electrónico <span class="req"
-                                        aria-hidden="true">*</span></label>
-                                <input id="contacto-email" name="email" type="email" required maxlength="254"
-                                    autocomplete="email" aria-describedby="contacto-email-error">
-                                <p class="contacto-error" id="contacto-email-error" hidden></p>
-                            </div>
-                            <div class="contacto-campo">
-                                <label for="contacto-telefono">Teléfono <span class="optional">(opcional)</span></label>
-                                <input id="contacto-telefono" name="telefono" type="tel" maxlength="25"
+                                <label for="contacto-telefono">Teléfono de contacto <span class="req" aria-hidden="true">*</span></label>
+                                <input id="contacto-telefono" name="telefono" type="tel" required maxlength="25"
                                     autocomplete="tel"
                                     aria-describedby="contacto-telefono-ayuda contacto-telefono-error">
-                                <small id="contacto-telefono-ayuda">Si lo dejas, usa 7 a 15 dígitos; puedes incluir
-                                    +,
-                                    espacios o guiones.</small>
+                                <small id="contacto-telefono-ayuda">Escribe 10 dígitos si tu número es colombiano, o el indicativo internacional con +.</small>
                                 <p class="contacto-error" id="contacto-telefono-error" hidden></p>
                             </div>
-                            <div class="contacto-campo">
-                                <label for="contacto-ciudad">Ciudad o municipio <span
-                                        class="optional">(opcional)</span></label>
-                                <input id="contacto-ciudad" name="ciudad" type="text" maxlength="100"
-                                    autocomplete="address-level2" aria-describedby="contacto-ciudad-error">
-                                <p class="contacto-error" id="contacto-ciudad-error" hidden></p>
-                            </div>
                         </div>
                     </fieldset>
-                    <fieldset class="contacto-servicios" aria-describedby="contacto-servicio-error">
-                        <legend>¿Qué dificultad enfrentas? <span class="req" aria-hidden="true">*</span></legend>
-                        <div class="contacto-servicios-grid">
-                            <label class="contacto-opcion">
-                                <input id="contacto-servicio-negacion" type="radio" name="servicio" value="negacion"
-                                    required>
-                                <span><strong>Negación de servicios</strong><small>Te niegan un tratamiento o
-                                        procedimiento.</small></span>
-                            </label>
-                            <label class="contacto-opcion">
-                                <input id="contacto-servicio-medicamentos" type="radio" name="servicio"
-                                    value="medicamentos" required>
-                                <span><strong>Medicamentos</strong><small>Retraso o falta de entrega de
-                                        medicamentos.</small></span>
-                            </label>
-                            <label class="contacto-opcion">
-                                <input id="contacto-servicio-citas" type="radio" name="servicio" value="citas" required>
-                                <span><strong>Citas y autorizaciones</strong><small>Demoras con citas, especialistas
-                                        o
-                                        autorizaciones.</small></span>
-                            </label>
-                            <label class="contacto-opcion">
-                                <input id="contacto-servicio-incapacidades" type="radio" name="servicio"
-                                    value="incapacidades" required>
-                                <span><strong>Incapacidades y prestaciones</strong><small>Dudas sobre incapacidades
-                                        u
-                                        otras prestaciones.</small></span>
-                            </label>
-                            <label class="contacto-opcion">
-                                <input id="contacto-servicio-eps-ips" type="radio" name="servicio" value="eps-ips"
-                                    required>
-                                <span><strong>Dificultades con EPS o IPS</strong><small>Barreras con tu entidad o
-                                        centro
-                                        de atención.</small></span>
-                            </label>
-                            <label class="contacto-opcion">
-                                <input id="contacto-servicio-reclamacion" type="radio" name="servicio"
-                                    value="reclamacion" required>
-                                <span><strong>Rutas de reclamación</strong><small>Quieres saber qué canales o
-                                        alternativas existen.</small></span>
-                            </label>
-                        </div>
-                        <p class="contacto-error" id="contacto-servicio-error" hidden></p>
-                    </fieldset>
-                    <div class="contacto-campo">
-                        <label for="contacto-descripcion">Describe brevemente tu situación <span class="req"
-                                aria-hidden="true">*</span></label>
-                        <textarea id="contacto-descripcion" name="descripcion" rows="5" required minlength="20"
-                            maxlength="1000"
-                            aria-describedby="contacto-descripcion-ayuda contacto-descripcion-error"></textarea>
-                        <small id="contacto-descripcion-ayuda">Cuenta el problema en palabras simples, sin datos
-                            clínicos. Entre 20 y 1000 caracteres.</small>
-                        <p class="contacto-error" id="contacto-descripcion-error" hidden></p>
-                    </div>
                     <div class="contacto-autorizacion">
                         <label>
-                            <input id="contacto-consentimiento" name="consentimiento" type="checkbox" required
+                            <input id="contacto-consentimiento" name="consentimiento" type="checkbox" required disabled
                                 aria-describedby="contacto-politica-estado">
-                            <span>Confirmo que consulté el <a href="./privacidad.html">aviso de privacidad</a> en
-                                borrador. Esta casilla no es una autorización de tratamiento de datos.</span>
+                            <span>Autorizo el tratamiento de mi nombre y teléfono para que Salvación M me contacte en respuesta a esta solicitud, conforme a la <a href="./privacidad.html">política de tratamiento de datos</a>.</span>
                         </label>
-                        <p id="contacto-politica-estado">El aviso está en revisión jurídica. Esta vista previa no
-                            envía, guarda ni registra solicitudes o autorizaciones.</p>
+                        <p id="contacto-politica-estado" role="status" aria-live="polite">Marca la casilla únicamente si autorizas el tratamiento para atender esta solicitud.</p>
                         <p class="contacto-error" id="contacto-consentimiento-error" hidden></p>
                     </div>
                     <div class="contacto-acciones">
                         <button class="contacto-revisar" type="button" hidden>Revisar mi solicitud</button>
-                        <button class="contacto-enviar" type="submit" disabled hidden
+                        <button class="contacto-enviar" type="submit" disabled style="background:#102a43;color:#fff;border-color:#102a43;cursor:pointer"
                             aria-describedby="contacto-disponibilidad">Enviar solicitud</button>
                     </div>
                     <p id="contacto-estado" class="contacto-estado" role="status" aria-atomic="true" hidden></p>
@@ -412,6 +339,7 @@
                             Barranquilla, Atlántico, Colombia.</p>
                         <p><span class="footer-contact-label">Teléfono</span><br><a
                                 href="tel:+573004218699">+57&nbsp;300&nbsp;421&nbsp;8699</a></p>
+                        <p><span class="footer-contact-label">WhatsApp</span><br><a href="https://wa.me/573012370047">+57&nbsp;301&nbsp;237&nbsp;0047</a></p>
                         <p><span class="footer-contact-label">Correo electrónico</span><br><a
                                 href="mailto:info@salvacionm.com">info@salvacionm.com</a></p>
                     </address>
@@ -422,8 +350,7 @@
                 una emergencia, acude a los servicios de urgencias.</p>
             <div class="footer-bottom">
                 <p>&copy; 2026 Salvación M. Todos los derechos reservados.</p>
-                <p class="footer-legal"><a href="./privacidad.html">Aviso de privacidad</a> (borrador sujeto a
-                    aprobación jurídica).</p>
+                <p class="footer-legal"><a href="./privacidad.html">Política de tratamiento de datos personales</a>.</p>
             </div>
         </div>
     </footer>
