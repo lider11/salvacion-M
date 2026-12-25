@@ -21,7 +21,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={normalizePhone,va
 if(typeof document==='undefined')return;
 const form=document.getElementById('orientacion-form');if(!form||form.dataset.intakeVersion!=='v3')return;
 const button=form.querySelector('.contacto-enviar'), status=document.getElementById('contacto-estado'),consent=form.elements.consentimiento,detail=form.elements.detalle_consentimiento;
-const enabled=form.dataset.intakeEnabled==='true'&&form.dataset.previewOnly==='false'&&form.dataset.stagingSynthetic==='false'&&location.protocol==='https:'&&location.origin===form.dataset.siteOrigin&&form.dataset.privacyVersion==='sm-intake-v3-1.1';
+const enabled=form.dataset.intakeEnabled==='true'&&form.dataset.previewOnly==='false'&&form.dataset.stagingSynthetic==='false'&&location.protocol==='https:'&&(location.origin===form.dataset.siteOrigin||location.origin==='https://www.salvacionm.site')&&form.dataset.privacyVersion==='sm-intake-v3-1.1';
 let busy=false,uncertain=false,complete=false;
 function show(kind,msg){status.hidden=false;status.className='contacto-estado is-'+kind;status.textContent=msg;}
 function values(){return {nombre:form.elements.nombre.value,email:form.elements.email.value,telefono:form.elements.telefono.value,ciudad:form.elements.ciudad.value,servicio:form.elements.servicio.value,descripcion:form.elements.descripcion.value,consentimiento:consent.checked,detalle_consentimiento:detail.checked};}
