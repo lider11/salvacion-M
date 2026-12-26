@@ -20,7 +20,7 @@ Revisión de solo lectura de los archivos de la rama `main` y respuestas HTTP p�
 | Portada: HSTS | No aparece en la respuesta observada | NO_ACREDITADO |
 | Portada: inclusión en marcos | No aparece X-Frame-Options ni frame-ancestors en la respuesta | NO_ACREDITADO |
 | Portada: MIME, referrer y permisos | No aparecen X-Content-Type-Options, Referrer-Policy ni Permissions-Policy en la respuesta observada | NO_ACREDITADO |
-| CRM: HTTPS | GET/HEAD responde 200 en la ruta examinada | PASS |
+| CRM: HTTPS | HEAD responde 200 en la ruta examinada | PASS |
 | CRM: cabeceras | Respuesta incluye X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY y una CSP con default-src none y frame-ancestors none | PASS en la respuesta examinada |
 | CRM: CSP | También se observó una segunda cabecera CSP con upgrade-insecure-requests | NO_ACREDITADO si ambas políticas duplicadas son intencionales; las políticas se aplican conjuntamente |
 | API V3: acceso/método | HEAD responde 405 y anuncia Allow: POST | PASS para rechazo de HEAD; POST no evaluado |
