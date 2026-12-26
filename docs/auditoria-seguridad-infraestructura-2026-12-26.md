@@ -75,6 +75,14 @@ El usuario compartió una captura de hPanel que muestra como completado un despl
 
 La respuesta observada concuerda con la configuración de la rama y acredita las cabeceras activas en esas rutas. La captura no muestra el SHA del despliegue, por lo que la correspondencia exacta del artefacto desplegado con un commit sigue NO_ACREDITADO. La CSP adicional `upgrade-insecure-requests` que aparece en CRM/API continúa proveniente de otra capa y no se modificó en esta implementación.
 
+## Hallazgo de publicación de archivos del repositorio
+
+Una comprobación HTTP de solo lectura encontró que `/AGENTS.md` y `/README.md` respondían 200 desde la raíz pública. `/backend/config.example.php` respondía 403 por la regla ya existente en backend; la ruta del borrador Ads respondía 404 porque vive en otra rama. La evidencia confirma que el despliegue de la rama de seguridad publica algunos archivos raíz del repositorio. No se inspeccionaron contenidos ni se detectaron secretos en esta comprobación.
+
+Se corrigió `.htaccess` en la rama `audit/hostinger-security-headers-20261226`, commit `6840c4c2c9234620448a3e25dc27920f75613029`. El cambio bloquea Markdown y archivos de desarrollo en la raíz, y las carpetas docs, tests, backend, .github, .impeccable, output, work y .git; conserva las cabeceras públicas y las políticas específicas de API/CRM.
+
+**Aplicación en Hostinger:** el commit de corrección aún no se ha desplegado. Se requiere redistribuir la misma rama desde hPanel y después comprobar que `/AGENTS.md`, `/README.md` y rutas de `/docs/` respondan 403, mientras la portada y los recursos sigan funcionando. Hasta esa comprobación, `ARCHIVOS_INTERNOS_BLOQUEADOS_EN_HOSTINGER=FALSE`.
+
 ## Prioridades y terminación
 
 1. Obtener en hPanel el SHA o identificador exacto del despliegue y conciliarlo con el commit de la rama.
