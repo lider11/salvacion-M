@@ -1,0 +1,29 @@
+# BEGIN SALVACION M AGENT HTTP
+# Insertar en public_html/.htaccess tras las redirecciones HTTPS/canonicas,
+# antes de reglas generales. No sustituir las protecciones existentes.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Solo inicio, GET/HEAD y una solicitud explicita de Markdown.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_ACCEPT} (^|,)[[:space:]]*text/markdown[[:space:]]*(;|,|$) [NC]
+    # Una calidad cero excluye Markdown, incluso en solicitudes mixtas.
+    RewriteCond %{HTTP_ACCEPT} !(^|,)[[:space:]]*text/markdown[[:space:]]*(;[^,;]*)*;[[:space:]]*q[[:space:]]*=[[:space:]]*0(\.0{0,3})?[[:space:]]*(;|,|$) [NC]
+    RewriteCond %{DOCUMENT_ROOT}/agent-home.txt -f
+    RewriteRule ^(index\.html)?$ agent-home.txt [L]
+</IfModule>
+
+<Files "agent-home.txt">
+    ForceType text/markdown
+    <IfModule mod_headers.c>
+        Header always set Content-Type "text/markdown; charset=UTF-8"
+    </IfModule>
+</Files>
+
+<IfModule mod_headers.c>
+    <FilesMatch "^(index\.html|agent-home\.txt)$">
+        Header always merge Vary "Accept"
+        Header always merge Link "<https://salvacionm.site/agent-home.txt>; rel=\"alternate\"; type=\"text/markdown\""
+        Header always merge Link "<https://salvacionm.site/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+    </FilesMatch>
+</IfModule>
+# END SALVACION M AGENT HTTP

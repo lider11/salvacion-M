@@ -12,6 +12,6 @@ La orientación no reemplaza atención médica de urgencia ni garantiza un resul
 - [Política de datos](https://salvacionm.site/privacidad.html): consultar condiciones publicadas antes de compartir datos.
 
 ## Recursos para agentes
-- [Inicio en Markdown](https://salvacionm.site/index.md): representación textual pública.
+- [Inicio en Markdown](https://salvacionm.site/agent-home.txt): representación textual pública.
 - [Información pública en JSON](https://salvacionm.site/agent-info.json): organización, servicios, proceso y contacto.
 - [MCP Server Card](https://salvacionm.site/.well-known/mcp/server-card.json): descubrimiento de herramientas informativas de solo lectura.
