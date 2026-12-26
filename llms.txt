@@ -1,0 +1,17 @@
+# Salvación M
+> Iniciativa de orientación y acompañamiento jurídico para personas que enfrentan barreras de acceso a la salud en Colombia. Orientación inicial gratuita.
+
+La orientación no reemplaza atención médica de urgencia ni garantiza un resultado. No enviar datos clínicos, identificaciones, documentos ni datos de terceros a los agentes. Los datos públicos de contacto no constituyen autorización para presentar solicitudes en nombre de otra persona.
+
+## Páginas principales
+- [Inicio](https://salvacionm.site/): descripción de la iniciativa, servicios y opciones de orientación.
+- [Nosotros](https://salvacionm.site/about.html): propósito y alcance.
+- [Servicios](https://salvacionm.site/#servicios): áreas de orientación.
+- [Proceso](https://salvacionm.site/#proceso): pasos de atención.
+- [Contacto](https://salvacionm.site/contact.html): canales públicos de contacto.
+- [Política de datos](https://salvacionm.site/privacidad.html): consultar condiciones publicadas antes de compartir datos.
+
+## Recursos para agentes
+- [Inicio en Markdown](https://salvacionm.site/index.md): representación textual pública.
+- [Información pública en JSON](https://salvacionm.site/agent-info.json): organización, servicios, proceso y contacto.
+- [MCP Server Card](https://salvacionm.site/.well-known/mcp/server-card.json): descubrimiento de herramientas informativas de solo lectura.
