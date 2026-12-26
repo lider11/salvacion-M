@@ -1,5 +1,21 @@
-# Security headers for public static HTML at the domain root.
-# Keep this scope limited so CRM/API routes retain their own CSP and headers.
+# Security headers and source-tree protections for the public domain root.
+Options -Indexes
+
+# Do not serve source, documentation, tests, or local development folders.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:docs|tests|backend|\.github|\.impeccable|output|work)(?:/|$) - [F,L,NC]
+    RewriteRule ^\.git(?:/|$) - [F,L]
+</IfModule>
+
+# Protect repository instructions and development files kept at the root.
+<IfModule mod_authz_core.c>
+    <FilesMatch "(?i)^(?:[^/]+\.md|\.gitignore|iniciar-local\.ps1)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>
+
+# Keep the security header scope limited so CRM/API retain their own CSP.
 <IfModule mod_headers.c>
     Header always set Strict-Transport-Security "max-age=15552000"
 
