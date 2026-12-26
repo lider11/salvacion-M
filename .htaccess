@@ -43,7 +43,7 @@ Options -Indexes
 
     <FilesMatch "^(index\.html|agent-home\.txt)$">
         Header always merge Vary "Accept"
-        Header always merge Link "<https://salvacionm.site/agent-home.txt>; rel=\"alternate\"; type=\"text/markdown\""
-        Header always merge Link "<https://salvacionm.site/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+        Header always merge Link '<https://salvacionm.site/agent-home.txt>; rel="alternate"; type="text/markdown"'
+        Header always merge Link '<https://salvacionm.site/llms.txt>; rel="describedby"; type="text/plain"'
     </FilesMatch>
 </IfModule>
