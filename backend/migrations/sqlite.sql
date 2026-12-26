@@ -23,3 +23,9 @@ CREATE TABLE IF NOT EXISTS request_rate_limits (
 );
 
 CREATE INDEX IF NOT EXISTS idx_rate_limits_window ON request_rate_limits (window_start);
+
+CREATE TABLE IF NOT EXISTS request_idempotency (
+    key_hash TEXT PRIMARY KEY NOT NULL,
+    payload_hash TEXT NOT NULL,
+    request_id TEXT NULL REFERENCES requests(id) ON DELETE CASCADE
+);
