@@ -1,0 +1,76 @@
+# Auditoría de seguridad e infraestructura — 2026-12-26
+
+## Alcance y método
+
+Revisión de solo lectura de los archivos de la rama `main` y respuestas HTTP públicas del sitio. No se modificó Hostinger ni se ejecutaron operaciones de escritura sobre producción.
+
+- Repositorio: `lider11/salvacion-M`
+- Rama base revisada: `main`
+- SHA de `main` al iniciar la revisión: `ffecab5238083c824b750aaf6a7ba34f9eb7ff62`
+- Sondeo HTTP: `curl -sSI` a portada, CRM y API. La API se consultó con HEAD; su respuesta 405 confirma el método permitido, no valida el procesamiento de solicitudes POST.
+- Fecha de observación: 26/12/2026 (America/Bogota).
+
+## Hallazgos públicos
+
+| Superficie/control | Observación | Dictamen |
+| --- | --- | --- |
+| HTTP de la portada | HTTP responde 301 hacia HTTPS | PASS |
+| HTTPS de la portada | HTTPS responde 200 | PASS |
+| Portada: CSP | Presente solo con `upgrade-insecure-requests` | NO_ACREDITADO como CSP restrictiva |
+| Portada: HSTS | No aparece en la respuesta observada | NO_ACREDITADO |
+| Portada: inclusión en marcos | No aparece X-Frame-Options ni frame-ancestors en la respuesta | NO_ACREDITADO |
+| Portada: MIME, referrer y permisos | No aparecen X-Content-Type-Options, Referrer-Policy ni Permissions-Policy en la respuesta observada | NO_ACREDITADO |
+| CRM: HTTPS | GET/HEAD responde 200 en la ruta examinada | PASS |
+| CRM: cabeceras | Respuesta incluye X-Content-Type-Options, Referrer-Policy, X-Frame-Options DENY y una CSP con default-src none y frame-ancestors none | PASS en la respuesta examinada |
+| CRM: CSP | También se observó una segunda cabecera CSP con upgrade-insecure-requests | NO_ACREDITADO si ambas políticas duplicadas son intencionales; las políticas se aplican conjuntamente |
+| API V3: acceso/método | HEAD responde 405 y anuncia Allow: POST | PASS para rechazo de HEAD; POST no evaluado |
+| API V3: cabeceras | X-Content-Type-Options y Referrer-Policy presentes; CSP observada solo con upgrade-insecure-requests | PASS para las dos cabeceras presentes; NO_ACREDITADO para CSP restrictiva, HSTS, framing y Permissions-Policy |
+
+La respuesta del CRM establece cookies de sesión con Secure, HttpOnly y SameSite=Strict. No se registra el valor de ninguna cookie en este informe.
+
+## Revisión de código y documentación
+
+Fuentes revisadas en `main`:
+
+- `README.md` — SHA/blob `af49021f14344f06a5c147337ff35d6abcf43522`
+- `AGENTS.md` — SHA/blob `7c7717dddc29cad55820330e7a4d780edf745de7`
+- `api/.htaccess` — SHA/blob `a5f91d238a195dd0480ba2ecc79a94b928ee6e97`
+- `crm/.htaccess` — SHA/blob `88ca8bffb71d472ea24e332c4a83f22b5d1cf3b8`
+- `backend/.htaccess` — SHA/blob `b29145e26f9bfb6361b875c5a189029aa59f3982`
+- `docs/panel-administrativo.md` — SHA/blob `237dfd62b448e6036f6ef3f117da5f9b19e3e996`
+- `docs/formulario-v3.md` — SHA/blob `877a25de2e60371ee635ca6f749071d0fe1e1360`
+- `api/requests-v3.php`, `crm/index.php`, `backend/crm-core.php` y `backend/crm-passkey.php`
+
+La revisión de código muestra controles de validación y cierre por defecto en la API, consultas preparadas según la memoria del backend y validación de sesión/CSRF/rol en el CRM. La documentación describe autenticación WebAuthn con Windows Hello, almacenamiento privado fuera de `public_html`, auditoría administrativa y límites de acceso. Esto acredita diseño/código disponible; no sustituye pruebas negativas en el despliegue actual.
+
+| Control interno | Resultado |
+| --- | --- |
+| Certificado HTTPS activo | El servicio responde por HTTPS; vigencia/renovación del certificado: NO_ACREDITADO |
+| Plan, almacenamiento y consumo del alojamiento | NO_ACREDITADO; requieren hPanel |
+| Copias de seguridad | La documentación menciona respaldos privados; estado actual y cobertura: NO_ACREDITADO |
+| Restauración desde respaldo | NOT_RUN; no se intentó una restauración |
+| Acceso al CRM | La documentación reporta acceso WebAuthn/Windows Hello y prueba del titular; no se repitió una autenticación de operador |
+| MFA de la cuenta Hostinger | NO_ACREDITADO |
+| Permisos de usuarios en hPanel | NO_ACREDITADO |
+| Secretos | El diseño/documentación los ubica fuera de GitHub y del webroot; configuración efectiva actual: NO_ACREDITADO |
+| Validación servidor/API | El código contiene validación; pruebas HTTP de POST: NOT_RUN |
+| Auditoría administrativa | El código/documentación contempla `crm_audit_v3`; estado/retención efectiva en base de producción: NO_ACREDITADO |
+| Dependencias | La documentación fija una versión de la biblioteca passkeys; auditoría actual de vulnerabilidades y dependencias: NOT_RUN |
+| Separación QA/producción | Documentada; separación física/credenciales actuales no inspeccionadas en hPanel |
+| Integridad del despliegue | NO_ACREDITADO; no se obtuvo SHA del árbol desplegado para compararlo con GitHub |
+
+## Valoración de la propuesta de cabeceras
+
+No se añadió un `.htaccess` global en esta rama. La inspección no encontró un `.htaccess` en la raíz del repositorio y sí encontró políticas específicas en CRM y API. Añadir una política CSP global podría producir cabeceras CSP adicionales en rutas que ya definen su propia política. Primero se debe determinar desde hPanel cómo se administran las cabeceras de la portada y probar el cambio en staging.
+
+HSTS es una mejora razonable una vez confirmada la operación estable por HTTPS. No se recomienda `includeSubDomains` ni `preload` sin inventario de subdominios y validación de todos ellos. Para X-Frame-Options/Permissions-Policy, aplicar solo después de probar formulario, CRM y recursos integrados.
+
+## Prioridades y terminación
+
+1. Configurar cabeceras de la portada desde una capa que no duplique o sobrescriba las políticas específicas del CRM/API.
+2. Verificar por HTTP las respuestas de portada, formulario, CRM y endpoints después del cambio; confirmar también compatibilidad funcional en staging.
+3. Desde hPanel, registrar vigencia SSL/plan, almacenamiento, recursos, política MFA, usuarios y último respaldo.
+4. Verificar recuperación en un entorno aislado, sin restaurar sobre producción.
+5. Comparar el SHA/versiones desplegadas con el commit revisado y documentar el resultado.
+
+**Estado:** revisión parcial completada. Los controles públicos indicados se midieron en sus rutas; los controles internos permanecen NO_ACREDITADO o NOT_RUN hasta tener evidencia de hPanel y pruebas controladas. No se hicieron cambios de código de aplicación ni despliegues.
