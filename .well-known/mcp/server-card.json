@@ -1,0 +1,21 @@
+{
+  "serverInfo": {
+    "name": "site.salvacionm/public-info",
+    "version": "1.0.0",
+    "title": "Salvación M"
+  },
+  "name": "site.salvacionm/public-info",
+  "version": "1.0.0",
+  "description": "Herramientas de solo lectura sobre servicios y contacto público de Salvación M.",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://salvacionm.site/mcp",
+    "url": "https://salvacionm.site/mcp"
+  },
+  "protocolVersion": "2025-11-25",
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  }
+}

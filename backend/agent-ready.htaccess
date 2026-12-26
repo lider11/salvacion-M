@@ -1,0 +1,17 @@
+# BEGIN SALVACION M AGENT READY
+# Append to the existing public_html/.htaccess; never replace its security/canonical rules.
+RewriteEngine On
+RewriteRule ^mcp/?$ mcp.php [L]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+RewriteRule ^(index\.html)?$ agent-home.php [L]
+
+AddType text/markdown .md
+AddCharset UTF-8 .md
+<IfModule mod_headers.c>
+    <FilesMatch "^(index\.html|agent-home\.php)$">
+        Header always merge Vary "Accept"
+        Header always merge Link "<https://salvacionm.site/llms.txt>; rel=\"describedby\", <https://salvacionm.site/index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    </FilesMatch>
+</IfModule>
+# END SALVACION M AGENT READY
