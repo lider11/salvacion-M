@@ -1,0 +1,13 @@
+# Security headers for public static HTML at the domain root.
+# Keep this scope limited so CRM/API routes retain their own CSP and headers.
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=15552000"
+
+    <FilesMatch "(?i)\.html$">
+        Header always set Content-Security-Policy "upgrade-insecure-requests; frame-ancestors 'none'"
+        Header always set X-Frame-Options "DENY"
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    </FilesMatch>
+</IfModule>
