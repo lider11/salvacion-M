@@ -6,6 +6,13 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^(?:docs|tests|backend|\.github|\.impeccable|output|work)(?:/|$) - [F,L,NC]
     RewriteRule ^\.git(?:/|$) - [F,L]
+
+    # Serve the public Markdown home only for GET/HEAD requests that request it.
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{HTTP_ACCEPT} (^|,)[[:space:]]*text/markdown[[:space:]]*(;|,|$) [NC]
+    RewriteCond %{HTTP_ACCEPT} !(^|,)[[:space:]]*text/markdown[[:space:]]*(;[^,;]*)*;[[:space:]]*q[[:space:]]*=[[:space:]]*0(\.0{0,3})?[[:space:]]*(;|,|$) [NC]
+    RewriteCond %{DOCUMENT_ROOT}/agent-home.txt -f
+    RewriteRule ^(index\.html)?$ agent-home.txt [L]
 </IfModule>
 
 # Protect repository instructions and development files kept at the root.
@@ -14,6 +21,13 @@ Options -Indexes
         Require all denied
     </FilesMatch>
 </IfModule>
+
+<Files "agent-home.txt">
+    ForceType text/markdown
+    <IfModule mod_headers.c>
+        Header always set Content-Type "text/markdown; charset=UTF-8"
+    </IfModule>
+</Files>
 
 # Keep the security header scope limited so CRM/API retain their own CSP.
 <IfModule mod_headers.c>
@@ -25,5 +39,11 @@ Options -Indexes
         Header always set X-Content-Type-Options "nosniff"
         Header always set Referrer-Policy "strict-origin-when-cross-origin"
         Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    </FilesMatch>
+
+    <FilesMatch "^(index\.html|agent-home\.txt)$">
+        Header always merge Vary "Accept"
+        Header always merge Link "<https://salvacionm.site/agent-home.txt>; rel=\"alternate\"; type=\"text/markdown\""
+        Header always merge Link "<https://salvacionm.site/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
     </FilesMatch>
 </IfModule>
