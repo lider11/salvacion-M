@@ -8,12 +8,12 @@ Línea canónica: rama `main` (y PRs hacia ella).
 
 | Pieza | Estado |
 | --- | --- |
-| Landing pública (HTML/CSS/JS) | En progreso — hero, 6 servicios interactivos, nosotros, proceso, footer de contacto |
-| Formulario de solicitudes | Envío y persistencia SQLite en servidor local de pruebas; el HTML público permanece en vista previa |
-| Privacidad | Borrador jurídico amplio (`privacidad.html`); pendiente aprobación |
-| Backend API PHP | Persistencia local probada con SQLite y MySQL 8; pendiente configuración y despliegue en Hostinger |
-| CRM | Pendiente |
-| Producción | Sin cambios sin autorización expresa |
+| Landing pública (HTML/CSS/JS) | Operativa en Hostinger, con seis servicios y proceso de atención |
+| Formulario de solicitudes | V3 operativo: campos iniciales recuperados, consentimiento general y autorización separada del detalle |
+| Privacidad | Política 1.1 aprobada por el responsable y vigente desde el 25/12/2026 |
+| Backend API PHP | API V3 y MySQL Hostinger validados; QA separada, H03/V2 históricos |
+| CRM | Panel privado operativo con Windows Hello (WebAuthn); sin autenticación por contraseña |
+| Producción | Despliegue selectivo autorizado y validado; pendiente comprobar ejecución del cron de retención |
 
 **Decisión vigente del titular (2026-11-15): G3 y el SDD extenso quedan retirados como puertas globales de aprobación.** Su documentación y las antiguas evidencias QA son antecedentes, no requisitos activos de `main`. Cada entrega se verifica mediante criterios concretos y pruebas pertinentes; se mantienen los controles de seguridad, privacidad, accesibilidad y autorización de despliegue.
 
@@ -35,7 +35,17 @@ Detalle de arquitectura: `docs/arquitectura-inicial.md`.
 Marca y diseño: `docs/ADN-MAESTRO-V2.md`, `docs/SISTEMA-DISENO-V2.md`.
 Configuración y despliegue backend: `docs/backend-hostinger.md`.
 
-## Probar el formulario en este equipo
+## Producción Hostinger — V3 y CRM
+
+- Portal público: https://salvacionm.site/
+- Correo institucional: info@salvacionm.site
+- Panel administrativo privado: https://salvacionm.site/crm/index.php
+- `main` es la línea canónica; los cambios se desarrollan y prueban antes de una publicación autorizada.
+- Conservar el checkout de GitHub dentro de `private`, **nunca** clonar todo el repositorio dentro de `public_html`. Configuraciones y datos operativos no pertenecen a GitHub.
+- El despliegue realizado el 25/12/2026 fue por etapas desde las ramas revisadas. No repetir instaladores iniciales, migraciones ni POST de QA ya aprobados sobre un sitio operativo. Para recreación controlada consultar `docs/formulario-v3.md` y `docs/panel-administrativo.md` (referencias de commits históricos y cuidado de respaldos). `docs/despliegue-v2.md` queda como antecedente.
+- Antes de cualquier nueva publicación: preservar configuración privada, realizar copia de seguridad, usar QA sintética y verificar el resultado real. No exponer información de clientes, llaves de acceso ni secretos en GitHub.
+
+## Probar el formulario H03 histórico en este equipo
 
 Desde PowerShell, ejecuta `.\iniciar-local.ps1` y abre `http://127.0.0.1:8088/#contacto`.
 Usa solo datos ficticios. El servidor usa PHP y SQLite, confirma el guardado con un identificador y conserva los registros fuera de la carpeta pública.

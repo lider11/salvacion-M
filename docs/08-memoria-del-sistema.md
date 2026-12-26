@@ -1,5 +1,23 @@
 # Memoria canónica — Salvación M
 
+## 2026-12-25 — Panel administrativo recuperado y adaptado
+
+Se recuperó el CRM de noviembre con el hash registrado, se adaptó la interfaz y los controles a la tabla de solicitudes V3, se añadieron auditoría de accesos y límites por red/usuario. El CRM no altera ni recrea las solicitudes. Ver `docs/panel-administrativo.md`. Instalación QA y activación separadas.
+
+## 2026-12-25 — Ampliación del formulario inicial (V3)
+
+Daniel solicita recuperar todos los campos originales; misma tabla y aplicación, migración aditiva, autorización separada para detalles opcionales y política 1.1 propuesta. V2 continúa activa hasta QA V3 y aprobación de la nueva política. Véase `docs/formulario-v3.md`. Validaciones y DOM simulado PASS; QA real pendiente.
+
+## 2026-12-25 — Reconciliación GitHub / Hostinger del formulario V2
+
+- Fuente canónica: `main` (base fd45d0d). Se conserva hero, animaciones, estilos, servicios y navegación. Únicamente se sustituye el formulario legado por contacto mínimo (nombre, teléfono, consentimiento), se actualiza la política y se concatena el controlador V2 independiente del legado.
+- Hostinger: QA sintética acreditada con 403 sin clave, 422 sin consentimiento, 400 por campos adicionales y HTTP 201 con UUID coincidente con una sola fila MySQL; no repetir la prueba ni migrar esa fila. Base independiente de producción creada y vacía; retención en simulación aprobada. H03 y su tabla histórica preservadas.
+- Política 1.0 y activación expresamente aprobadas por el responsable el 25/12/2026. Alojamiento Massachusetts y respaldos Boston (EE. UU.). Responsable optó por no usar 2FA; acceso administrativo por cuenta propia de Hostinger, sin panel público.
+- Fuente de despliegue: checkout privado y copia selectiva. No almacenar claves, bases, respaldos ni PII de solicitudes en GitHub. El cron horario se configura mediante hPanel porque SSH no expone crontab. La API permanece bloqueada hasta la activación.
+- H03 local se conserva en fixture histórica; la V2 usa únicamente el nuevo endpoint y no reemplaza el endpoint H03. Cambios de las PR históricas no se fusionan automáticamente.
+- Pruebas: 11 validaciones JavaScript PASS y prueba DOM simulada PASS (consentimiento, 422, UUID, duplicados). API V2 idéntica a la validada en QA. Playwright no ejecutado por ausencia de binario Chromium en el entorno; PHP nuevo de despliegue/retención requiere lint en Hostinger. Despliegue real pendiente.
+
+
 ## 2026-11-21 — Onda completa antes del desplazamiento
 
 **Cambio:** el botón espera la finalización real de la onda de 650 ms antes de iniciar el desplazamiento, sustituyendo la espera parcial de 180 ms. Conserva cancelación por clic repetido y movimiento reducido. Riesgo: espera intencional de 650 ms con animación habilitada.

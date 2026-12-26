@@ -1,0 +1,9 @@
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /crm/
+Disallow: /api/
+Disallow: /backend/
+Disallow: /private/
+
+Sitemap: https://salvacionm.site/sitemap.xml

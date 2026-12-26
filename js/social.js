@@ -7,7 +7,7 @@
     {
       id: 'facebook',
       label: 'Facebook de Salvación M',
-      href: 'https://www.facebook.com/salvacionm',
+      href: 'https://www.facebook.com/profile.php?id=61596595019422',
       path: 'M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H9v3h2v7h3v-7h2.6l.4-3H14V9c0-.3.2-.5.5-.5H14z'
     },
     {
