@@ -1,0 +1,73 @@
+{
+  "organization": {
+    "name": "Salvación M",
+    "description": "Iniciativa de orientación y acompañamiento jurídico frente a barreras de acceso al sistema de salud colombiano. Orientación inicial gratuita.",
+    "url": "https://salvacionm.site/",
+    "areaServed": "Colombia",
+    "language": "es-CO",
+    "logo": "https://salvacionm.site/assets/logo-salvacion-m.png",
+    "sameAs": [
+      "https://www.facebook.com/profile.php?id=61596595019422"
+    ]
+  },
+  "services": [
+    {
+      "id": "negacion",
+      "name": "Negación de servicios",
+      "description": "Orientación sobre acceso a tratamientos y procedimientos."
+    },
+    {
+      "id": "medicamentos",
+      "name": "Medicamentos",
+      "description": "Orientación ante la falta o el retraso en la entrega de medicamentos."
+    },
+    {
+      "id": "citas",
+      "name": "Citas y autorizaciones",
+      "description": "Orientación ante demoras en citas, especialistas o autorizaciones."
+    },
+    {
+      "id": "incapacidades",
+      "name": "Incapacidades y prestaciones",
+      "description": "Orientación sobre incapacidades y otras prestaciones."
+    },
+    {
+      "id": "eps-ips",
+      "name": "Dificultades con EPS o IPS",
+      "description": "Orientación ante barreras con entidades o centros de atención."
+    },
+    {
+      "id": "reclamacion",
+      "name": "Rutas de reclamación",
+      "description": "Orientación sobre canales y alternativas de reclamación."
+    }
+  ],
+  "contact": {
+    "telephone": "+573004218699",
+    "email": "info@salvacionm.site",
+    "whatsapp": "https://wa.me/573012370047",
+    "address": "Carrera 44B No. 53B-35, Barranquilla, Atlántico, Colombia",
+    "page": "https://salvacionm.site/contact.html"
+  },
+  "process": [
+    "Cuéntanos tu situación por un canal de contacto.",
+    "El equipo revisa la solicitud y las alternativas disponibles.",
+    "El equipo explica las opciones y siguientes pasos."
+  ],
+  "pages": {
+    "home": "https://salvacionm.site/",
+    "about": "https://salvacionm.site/about.html",
+    "services": "https://salvacionm.site/#servicios",
+    "process": "https://salvacionm.site/#proceso",
+    "contact": "https://salvacionm.site/contact.html",
+    "privacy": "https://salvacionm.site/privacidad.html",
+    "llms": "https://salvacionm.site/llms.txt",
+    "markdown": "https://salvacionm.site/index.md"
+  },
+  "limitations": [
+    "La orientación inicial es gratuita; no se garantiza un resultado.",
+    "No sustituye la atención médica de urgencia. En una emergencia, acude a urgencias.",
+    "No envíes diagnósticos, nombres de medicamentos, documentos, identificaciones, datos clínicos ni datos de terceros por herramientas de agente.",
+    "Las herramientas son informativas; no registran solicitudes, acceden al CRM ni otorgan citas."
+  ]
+}
