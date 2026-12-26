@@ -61,9 +61,9 @@ La revisión de código muestra controles de validación y cierre por defecto en
 
 ## Valoración de la propuesta de cabeceras
 
-No se añadió un `.htaccess` global en esta rama. La inspección no encontró un `.htaccess` en la raíz del repositorio y sí encontró políticas específicas en CRM y API. Añadir una política CSP global podría producir cabeceras CSP adicionales en rutas que ya definen su propia política. Primero se debe determinar desde hPanel cómo se administran las cabeceras de la portada y probar el cambio en staging.
+La rama `main` no tenía un `.htaccess` en la raíz. En esta rama se añadió uno que limita CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy a archivos `.html`; así las rutas PHP del CRM y la API conservan sus políticas propias. HSTS se agrega en el nivel raíz porque no estaba presente en las respuestas observadas. La CSP de las páginas estáticas conserva `upgrade-insecure-requests` y añade `frame-ancestors 'none'`.
 
-HSTS es una mejora razonable una vez confirmada la operación estable por HTTPS. No se recomienda `includeSubDomains` ni `preload` sin inventario de subdominios y validación de todos ellos. Para X-Frame-Options/Permissions-Policy, aplicar solo después de probar formulario, CRM y recursos integrados.
+La configuración usa HSTS con `max-age=15552000` (seis meses), sin `includeSubDomains` ni `preload`. Esta modificación existe únicamente en la rama de GitHub. Aún no está aplicada ni comprobada en Hostinger; se debe desplegar selectivamente en staging y revisar la portada, privacidad, CRM y API antes de cualquier publicación a producción.
 
 ## Prioridades y terminación
 
@@ -73,4 +73,4 @@ HSTS es una mejora razonable una vez confirmada la operación estable por HTTPS.
 4. Verificar recuperación en un entorno aislado, sin restaurar sobre producción.
 5. Comparar el SHA/versiones desplegadas con el commit revisado y documentar el resultado.
 
-**Estado:** revisión parcial completada. Los controles públicos indicados se midieron en sus rutas; los controles internos permanecen NO_ACREDITADO o NOT_RUN hasta tener evidencia de hPanel y pruebas controladas. No se hicieron cambios de código de aplicación ni despliegues.
+**Estado:** revisión parcial e implementación de configuración completadas en una rama aislada. Los controles públicos se midieron antes del cambio; los controles internos permanecen NO_ACREDITADO o NOT_RUN hasta tener evidencia de hPanel y pruebas controladas. El `.htaccess` no se ha desplegado y sus cabeceras no se pueden considerar PASS en el sitio activo.
