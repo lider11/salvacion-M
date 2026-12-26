@@ -65,12 +65,21 @@ La rama `main` no tenía un `.htaccess` en la raíz. En esta rama se añadió un
 
 La configuración usa HSTS con `max-age=15552000` (seis meses), sin `includeSubDomains` ni `preload`. Esta modificación existe únicamente en la rama de GitHub. Aún no está aplicada ni comprobada en Hostinger; se debe desplegar selectivamente en staging y revisar la portada, privacidad, CRM y API antes de cualquier publicación a producción.
 
+## Verificación posterior al despliegue reportado
+
+El usuario compartió una captura de hPanel que muestra como completado un despliegue real desde la rama `audit/hostinger-security-headers-20261226` al directorio `public_html`. La comprobación HTTP de solo lectura observó el 26/12/2026, alrededor de las 15:24 hora de Colombia:
+
+- `/` y `/privacidad.html`: HTTP 200 y las seis cabeceras previstas por el `.htaccess` (`Strict-Transport-Security`, CSP con `frame-ancestors 'none'`, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy).
+- `/crm/index.php`: HTTP 200, HSTS presente y las cabeceras propias del CRM conservadas.
+- `/api/requests-v3.php`: HEAD responde 405/Allow POST, HSTS presente y cabeceras propias de API conservadas. No se probó POST.
+
+La respuesta observada concuerda con la configuración de la rama y acredita las cabeceras activas en esas rutas. La captura no muestra el SHA del despliegue, por lo que la correspondencia exacta del artefacto desplegado con un commit sigue NO_ACREDITADO. La CSP adicional `upgrade-insecure-requests` que aparece en CRM/API continúa proveniente de otra capa y no se modificó en esta implementación.
+
 ## Prioridades y terminación
 
-1. Configurar cabeceras de la portada desde una capa que no duplique o sobrescriba las políticas específicas del CRM/API.
-2. Verificar por HTTP las respuestas de portada, formulario, CRM y endpoints después del cambio; confirmar también compatibilidad funcional en staging.
+1. Obtener en hPanel el SHA o identificador exacto del despliegue y conciliarlo con el commit de la rama.
+2. Confirmar compatibilidad funcional del formulario y CRM en el entorno desplegado; no se hicieron envíos POST de prueba.
 3. Desde hPanel, registrar vigencia SSL/plan, almacenamiento, recursos, política MFA, usuarios y último respaldo.
 4. Verificar recuperación en un entorno aislado, sin restaurar sobre producción.
-5. Comparar el SHA/versiones desplegadas con el commit revisado y documentar el resultado.
 
-**Estado:** revisión parcial e implementación de configuración completadas en una rama aislada. Los controles públicos se midieron antes del cambio; los controles internos permanecen NO_ACREDITADO o NOT_RUN hasta tener evidencia de hPanel y pruebas controladas. El `.htaccess` no se ha desplegado y sus cabeceras no se pueden considerar PASS en el sitio activo.
+**Estado:** las cabeceras públicas implementadas están activas y verificadas por respuesta HTTP en portada, privacidad, CRM y API. Los controles internos permanecen NO_ACREDITADO o NOT_RUN hasta tener evidencia de hPanel y pruebas controladas. No se ejecutaron pruebas funcionales POST.
