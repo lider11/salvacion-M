@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="./css/glass.css">
     <script src="./js/social.js?v=20261225-facebook" defer></script>
     <script src="./js/main.js" defer></script>
-    <script src="./js/formulario-v3.js?v=20261225-v1.1" defer></script>
+    <script src="./js/formulario-v3.js?v=20261230-ads-v1" defer></script>
     <!-- BEGIN SALVACION M AGENT READY HEAD -->
     <link rel="alternate" type="text/markdown" href="https://salvacionm.site/agent-home.txt" title="Versión Markdown">
     <script type="application/ld+json">
@@ -332,7 +332,8 @@
             La medición es opcional; rechazarla no limita la atención
             ni el envío de solicitudes. No usamos esta integración para publicidad personalizada
             ni enviamos los campos del formulario ni su código de seguimiento a Google.
-            <a href="https://policies.google.com/privacy?hl=es">Privacidad de Google</a>.
+            <a href="./privacidad.html#cookies">Nuestra política de medición</a> y
+            <a href="https://policies.google.com/privacy?hl=es">privacidad de Google</a>.
             Puedes cambiar tu preferencia aquí en cualquier momento.</p>
         <p><button type="button" id="sm-ads-accept">Permitir medición</button>
             <button type="button" id="sm-ads-refuse">Rechazar medición</button></p>
@@ -532,12 +533,12 @@
             <div class="container">
                 <h2 id="contacto-titulo" tabindex="-1">Solicita orientación</h2>
 
-                <p class="contacto-intro">Cuéntanos tu situación. La consulta inicial es gratuita.</p>
-                <p class="contacto-aviso" id="contacto-privacidad">No incluyas historias clínicas, diagnósticos
-                    ni documentos médicos en esta solicitud inicial.</p>
+                <p class="contacto-intro">Solicita orientación jurídica inicial gratuita. Los detalles del servicio son voluntarios.</p>
+                <p class="contacto-aviso" id="contacto-privacidad">No incluyas diagnósticos, nombres de medicamentos, datos clínicos, identificaciones, documentos ni datos de terceros. No se requieren para recibir orientación.</p>
+                <p class="contacto-bloqueo" id="contacto-disponibilidad">Estamos preparando el formulario de atención. Si tienes dificultades para enviar tu solicitud, puedes comunicarte directamente con nuestro equipo por WhatsApp.</p>
 
-                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="true"
-                    aria-describedby="contacto-privacidad" novalidate autocomplete="off">
+                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="false" data-staging-synthetic="false" data-intake-enabled="false" data-intake-version="v3" data-site-origin="https://salvacionm.site" data-privacy-version="sm-intake-v3-1.1"
+                    aria-describedby="contacto-disponibilidad contacto-privacidad" novalidate autocomplete="off">
                     <p class="contacto-requeridos">Los campos con <span aria-hidden="true">*</span> son
                         obligatorios.
                     </p>
@@ -647,7 +648,8 @@
                     </div>
                     <div class="contacto-acciones">
                         <button class="contacto-revisar" type="button" hidden>Revisar mi solicitud</button>
-                        <button class="contacto-enviar" type="submit" disabled hidden>Enviar solicitud</button>
+                        <button class="contacto-enviar" type="submit" disabled
+                            aria-describedby="contacto-disponibilidad">Enviar solicitud</button>
                     </div>
                     <p id="contacto-estado" class="contacto-estado" role="status" aria-atomic="true" hidden></p>
                     <noscript>
@@ -691,7 +693,7 @@
 
                 <section class="footer-contact" aria-labelledby="footer-contact-title">
                     <h2 id="footer-contact-title">Contáctanos</h2>
-                    <p>Los canales de atención están pendientes de confirmación. El formulario permite revisar campos; todavía no recibe solicitudes.</p>
+                    <p><a href="mailto:info@salvacionm.site">info@salvacionm.site</a><br><a href="tel:+573004218699">+57 300 421 8699</a><br><a href="https://wa.me/573012370047">WhatsApp +57 301 237 0047</a></p>
                 </section>
             </div>
 
