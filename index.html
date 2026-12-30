@@ -202,6 +202,82 @@
     </script>
     <script src="./js/webmcp.js?v=20261226" defer></script>
     <!-- END SALVACION M AGENT READY HEAD -->
+    <!-- Google tag (gtag.js), modo de consentimiento básico -->
+    <script>
+(function () {
+    'use strict';
+    const key = 'sm-google-ads-consent-v1';
+    const id = 'AW-18659049029';
+    const eligible = () => {
+        if (location.origin !== 'https://salvacionm.site' ||
+            !['/', '/index.html'].includes(location.pathname)) return false;
+        // Only opaque Google click identifiers and an otherwise empty query are allowed.
+        // Unknown parameters may contain information that must not reach advertising tags.
+        const params = new URLSearchParams(location.search);
+        const allowed = new Set(['gclid', 'gbraid', 'wbraid']);
+        return [...params].every(([name, value]) => allowed.has(name) &&
+            /^[A-Za-z0-9_-]{1,200}$/.test(value)) &&
+            ['', '#inicio', '#servicios', '#nosotros', '#proceso', '#contacto'].includes(location.hash);
+    };
+    function read() { try { return localStorage.getItem(key); } catch (_) { return null; } }
+    function write(value) { try { localStorage.setItem(key, value); } catch (_) {} }
+    let loaded = false;
+    function loadTag() {
+        if (loaded || !eligible()) return;
+        loaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', {
+            ad_storage: 'denied', analytics_storage: 'denied',
+            ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+        window.gtag('set', 'ads_data_redaction', true);
+        window.gtag('consent', 'update', {
+            ad_storage: 'granted', analytics_storage: 'denied',
+            ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+        window.gtag('js', new Date());
+        window.gtag('config', id, { allow_ad_personalization_signals: false,
+            allow_google_signals: false, page_location: 'https://salvacionm.site/' });
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        script.referrerPolicy = 'origin';
+        document.head.appendChild(script);
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        const panel = document.getElementById('sm-ads-consent');
+        const accept = document.getElementById('sm-ads-accept');
+        const refuse = document.getElementById('sm-ads-refuse');
+        const status = document.getElementById('sm-ads-status');
+        if (!panel || !accept || !refuse || !status || !eligible()) return;
+        panel.hidden = false;
+        function show(value) {
+            status.textContent = value === 'granted' ? 'Medición permitida.' :
+                value === 'denied' ? 'Medición rechazada.' : 'No se ha autorizado la medición.';
+        }
+        const current = read();
+        show(current);
+        if (current === 'granted') loadTag();
+        accept.addEventListener('click', function () {
+            write('granted');
+            show('granted');
+            loadTag();
+        });
+        refuse.addEventListener('click', function () {
+            write('denied');
+            show('denied');
+            if (loaded) {
+                window.gtag('consent', 'update', {
+                    ad_storage: 'denied', analytics_storage: 'denied',
+                    ad_user_data: 'denied', ad_personalization: 'denied'
+                });
+                location.reload();
+            }
+        });
+    });
+})();
+    </script>
 </head>
 
 <body>
@@ -229,6 +305,21 @@
             </nav>
         </div>
     </header>
+
+    <!-- BEGIN SM GOOGLE ADS CONSENT -->
+    <aside id="sm-ads-consent" class="container" aria-labelledby="sm-ads-title" hidden>
+        <h2 id="sm-ads-title">Preferencias de medición publicitaria</h2>
+        <p>Con tu permiso, Google Ads puede utilizar cookies de publicidad e identificadores de clic
+            para medir nuestras campañas. La medición es opcional; rechazarla no limita la atención
+            ni el envío de solicitudes. No usamos esta integración para publicidad personalizada
+            ni enviamos los campos del formulario a Google.
+            <a href="https://policies.google.com/privacy?hl=es">Privacidad de Google</a>.
+            Puedes cambiar tu preferencia aquí en cualquier momento.</p>
+        <p><button type="button" id="sm-ads-accept">Permitir medición</button>
+            <button type="button" id="sm-ads-refuse">Rechazar medición</button></p>
+        <p id="sm-ads-status" role="status" aria-live="polite"></p>
+    </aside>
+    <!-- END SM GOOGLE ADS CONSENT -->
 
     <main id="contenido">
         <section id="inicio" class="hero hero-parallax" data-hero-parallax>
