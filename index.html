@@ -214,16 +214,20 @@
         // Only opaque Google click identifiers and an otherwise empty query are allowed.
         // Unknown parameters may contain information that must not reach advertising tags.
         const params = new URLSearchParams(location.search);
-        const allowed = new Set(['gclid', 'gbraid', 'wbraid']);
-        return [...params].every(([name, value]) => allowed.has(name) &&
-            /^[A-Za-z0-9_-]{1,200}$/.test(value)) &&
+        const allowed = { gclid: /^[A-Za-z0-9_-]{1,200}$/, gbraid: /^[A-Za-z0-9_-]{1,200}$/,
+            wbraid: /^[A-Za-z0-9_-]{1,200}$/, gad_source: /^\d{1,10}$/,
+            gad_campaignid: /^\d{1,20}$/, gclsrc: /^(aw|ds|aw\.ds|3p\.ds|3p)$/ };
+        return [...params].every(([name, value]) => Object.prototype.hasOwnProperty.call(allowed, name) &&
+            allowed[name].test(value)) &&
             ['', '#inicio', '#servicios', '#nosotros', '#proceso', '#contacto'].includes(location.hash);
     };
     function read() { try { return localStorage.getItem(key); } catch (_) { return null; } }
     function write(value) { try { localStorage.setItem(key, value); } catch (_) {} }
     let loaded = false;
+    let measurementAllowed = false;
+    let leadSent = false;
     function loadTag() {
-        if (loaded || !eligible()) return;
+        if (loaded || !measurementAllowed || !eligible()) return;
         loaded = true;
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
@@ -245,6 +249,17 @@
         script.referrerPolicy = 'origin';
         document.head.appendChild(script);
     }
+    // Invoked only by the form controller after a confirmed HTTP 201 and UUIDv4.
+    // Do not pass any form value, UUID or user identifier to Google.
+    window.smGoogleAdsRecordLead = function () {
+        if (leadSent || !loaded || !measurementAllowed || !eligible() ||
+            typeof window.gtag !== 'function') return;
+        leadSent = true;
+        window.gtag('event', 'conversion', {
+            send_to: 'AW-18659049029/5VwKCLr-0tUdEMX8qcFF',
+            value: 1.0, currency: 'COP'
+        });
+    };
     document.addEventListener('DOMContentLoaded', function () {
         const panel = document.getElementById('sm-ads-consent');
         const accept = document.getElementById('sm-ads-accept');
@@ -258,13 +273,16 @@
         }
         const current = read();
         show(current);
-        if (current === 'granted') loadTag();
+        measurementAllowed = current === 'granted';
+        if (measurementAllowed) loadTag();
         accept.addEventListener('click', function () {
+            measurementAllowed = true;
             write('granted');
             show('granted');
             loadTag();
         });
         refuse.addEventListener('click', function () {
+            measurementAllowed = false;
             write('denied');
             show('denied');
             if (loaded) {
@@ -310,9 +328,10 @@
     <aside id="sm-ads-consent" class="container" aria-labelledby="sm-ads-title" hidden>
         <h2 id="sm-ads-title">Preferencias de medición publicitaria</h2>
         <p>Con tu permiso, Google Ads puede utilizar cookies de publicidad e identificadores de clic
-            para medir nuestras campañas. La medición es opcional; rechazarla no limita la atención
+            para medir nuestras campañas, incluido el hecho de que el formulario registró una solicitud.
+            La medición es opcional; rechazarla no limita la atención
             ni el envío de solicitudes. No usamos esta integración para publicidad personalizada
-            ni enviamos los campos del formulario a Google.
+            ni enviamos los campos del formulario ni su código de seguimiento a Google.
             <a href="https://policies.google.com/privacy?hl=es">Privacidad de Google</a>.
             Puedes cambiar tu preferencia aquí en cualquier momento.</p>
         <p><button type="button" id="sm-ads-accept">Permitir medición</button>
