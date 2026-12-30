@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="./css/glass.css">
     <script src="./js/social.js?v=20261225-facebook" defer></script>
     <script src="./js/main.js" defer></script>
-    <script src="./js/formulario-v3.js?v=20261225-v1.1" defer></script>
+    <script src="./js/formulario-v3.js?v=20261230-ads-v1" defer></script>
     <!-- BEGIN SALVACION M AGENT READY HEAD -->
     <link rel="alternate" type="text/markdown" href="https://salvacionm.site/agent-home.txt" title="Versión Markdown">
     <script type="application/ld+json">
@@ -202,6 +202,100 @@
     </script>
     <script src="./js/webmcp.js?v=20261226" defer></script>
     <!-- END SALVACION M AGENT READY HEAD -->
+    <!-- Google tag (gtag.js), modo de consentimiento básico -->
+    <script>
+(function () {
+    'use strict';
+    const key = 'sm-google-ads-consent-v1';
+    const id = 'AW-18659049029';
+    const eligible = () => {
+        if (location.origin !== 'https://salvacionm.site' ||
+            !['/', '/index.html'].includes(location.pathname)) return false;
+        // Only opaque Google click identifiers and an otherwise empty query are allowed.
+        // Unknown parameters may contain information that must not reach advertising tags.
+        const params = new URLSearchParams(location.search);
+        const allowed = { gclid: /^[A-Za-z0-9_-]{1,200}$/, gbraid: /^[A-Za-z0-9_-]{1,200}$/,
+            wbraid: /^[A-Za-z0-9_-]{1,200}$/, gad_source: /^\d{1,10}$/,
+            gad_campaignid: /^\d{1,20}$/, gclsrc: /^(aw|ds|aw\.ds|3p\.ds|3p)$/ };
+        return [...params].every(([name, value]) => Object.prototype.hasOwnProperty.call(allowed, name) &&
+            allowed[name].test(value)) &&
+            ['', '#inicio', '#servicios', '#nosotros', '#proceso', '#contacto'].includes(location.hash);
+    };
+    function read() { try { return localStorage.getItem(key); } catch (_) { return null; } }
+    function write(value) { try { localStorage.setItem(key, value); } catch (_) {} }
+    let loaded = false;
+    let measurementAllowed = false;
+    let leadSent = false;
+    function loadTag() {
+        if (loaded || !measurementAllowed || !eligible()) return;
+        loaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', {
+            ad_storage: 'denied', analytics_storage: 'denied',
+            ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+        window.gtag('set', 'ads_data_redaction', true);
+        window.gtag('consent', 'update', {
+            ad_storage: 'granted', analytics_storage: 'denied',
+            ad_user_data: 'denied', ad_personalization: 'denied'
+        });
+        window.gtag('js', new Date());
+        window.gtag('config', id, { allow_ad_personalization_signals: false,
+            allow_google_signals: false, page_location: 'https://salvacionm.site/' });
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        script.referrerPolicy = 'origin';
+        document.head.appendChild(script);
+    }
+    // Invoked only by the form controller after a confirmed HTTP 201 and UUIDv4.
+    // Do not pass any form value, UUID or user identifier to Google.
+    window.smGoogleAdsRecordLead = function () {
+        if (leadSent || !loaded || !measurementAllowed || !eligible() ||
+            typeof window.gtag !== 'function') return;
+        leadSent = true;
+        window.gtag('event', 'conversion', {
+            send_to: 'AW-18659049029/5VwKCLr-0tUdEMX8qcFF',
+            value: 1.0, currency: 'COP'
+        });
+    };
+    document.addEventListener('DOMContentLoaded', function () {
+        const panel = document.getElementById('sm-ads-consent');
+        const accept = document.getElementById('sm-ads-accept');
+        const refuse = document.getElementById('sm-ads-refuse');
+        const status = document.getElementById('sm-ads-status');
+        if (!panel || !accept || !refuse || !status || !eligible()) return;
+        panel.hidden = false;
+        function show(value) {
+            status.textContent = value === 'granted' ? 'Medición permitida.' :
+                value === 'denied' ? 'Medición rechazada.' : 'No se ha autorizado la medición.';
+        }
+        const current = read();
+        show(current);
+        measurementAllowed = current === 'granted';
+        if (measurementAllowed) loadTag();
+        accept.addEventListener('click', function () {
+            measurementAllowed = true;
+            write('granted');
+            show('granted');
+            loadTag();
+        });
+        refuse.addEventListener('click', function () {
+            measurementAllowed = false;
+            write('denied');
+            show('denied');
+            if (loaded) {
+                window.gtag('consent', 'update', {
+                    ad_storage: 'denied', analytics_storage: 'denied',
+                    ad_user_data: 'denied', ad_personalization: 'denied'
+                });
+                location.reload();
+            }
+        });
+    });
+})();
+    </script>
 </head>
 
 <body>
@@ -229,6 +323,23 @@
             </nav>
         </div>
     </header>
+
+    <!-- BEGIN SM GOOGLE ADS CONSENT -->
+    <aside id="sm-ads-consent" class="container" aria-labelledby="sm-ads-title" hidden>
+        <h2 id="sm-ads-title">Preferencias de medición publicitaria</h2>
+        <p>Con tu permiso, Google Ads puede utilizar cookies de publicidad e identificadores de clic
+            para medir nuestras campañas, incluido el hecho de que el formulario registró una solicitud.
+            La medición es opcional; rechazarla no limita la atención
+            ni el envío de solicitudes. No usamos esta integración para publicidad personalizada
+            ni enviamos los campos del formulario ni su código de seguimiento a Google.
+            <a href="./privacidad.html#cookies">Nuestra política de medición</a> y
+            <a href="https://policies.google.com/privacy?hl=es">privacidad de Google</a>.
+            Puedes cambiar tu preferencia aquí en cualquier momento.</p>
+        <p><button type="button" id="sm-ads-accept">Permitir medición</button>
+            <button type="button" id="sm-ads-refuse">Rechazar medición</button></p>
+        <p id="sm-ads-status" role="status" aria-live="polite"></p>
+    </aside>
+    <!-- END SM GOOGLE ADS CONSENT -->
 
     <main id="contenido">
         <section id="inicio" class="hero hero-parallax" data-hero-parallax>
@@ -422,12 +533,12 @@
             <div class="container">
                 <h2 id="contacto-titulo" tabindex="-1">Solicita orientación</h2>
 
-                <p class="contacto-intro">Cuéntanos tu situación. La consulta inicial es gratuita.</p>
-                <p class="contacto-aviso" id="contacto-privacidad">No incluyas historias clínicas, diagnósticos
-                    ni documentos médicos en esta solicitud inicial.</p>
+                <p class="contacto-intro">Solicita orientación jurídica inicial gratuita. Los detalles del servicio son voluntarios.</p>
+                <p class="contacto-aviso" id="contacto-privacidad">No incluyas diagnósticos, nombres de medicamentos, datos clínicos, identificaciones, documentos ni datos de terceros. No se requieren para recibir orientación.</p>
+                <p class="contacto-bloqueo" id="contacto-disponibilidad">Estamos preparando el formulario de atención. Si tienes dificultades para enviar tu solicitud, puedes comunicarte directamente con nuestro equipo por WhatsApp.</p>
 
-                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="true"
-                    aria-describedby="contacto-privacidad" novalidate autocomplete="off">
+                <form id="orientacion-form" class="contacto-form" method="dialog" data-preview-only="false" data-staging-synthetic="false" data-intake-enabled="false" data-intake-version="v3" data-site-origin="https://salvacionm.site" data-privacy-version="sm-intake-v3-1.1"
+                    aria-describedby="contacto-disponibilidad contacto-privacidad" novalidate autocomplete="off">
                     <p class="contacto-requeridos">Los campos con <span aria-hidden="true">*</span> son
                         obligatorios.
                     </p>
@@ -537,7 +648,8 @@
                     </div>
                     <div class="contacto-acciones">
                         <button class="contacto-revisar" type="button" hidden>Revisar mi solicitud</button>
-                        <button class="contacto-enviar" type="submit" disabled hidden>Enviar solicitud</button>
+                        <button class="contacto-enviar" type="submit" disabled
+                            aria-describedby="contacto-disponibilidad">Enviar solicitud</button>
                     </div>
                     <p id="contacto-estado" class="contacto-estado" role="status" aria-atomic="true" hidden></p>
                     <noscript>
@@ -581,7 +693,7 @@
 
                 <section class="footer-contact" aria-labelledby="footer-contact-title">
                     <h2 id="footer-contact-title">Contáctanos</h2>
-                    <p>Los canales de atención están pendientes de confirmación. El formulario permite revisar campos; todavía no recibe solicitudes.</p>
+                    <p><a href="mailto:info@salvacionm.site">info@salvacionm.site</a><br><a href="tel:+573004218699">+57 300 421 8699</a><br><a href="https://wa.me/573012370047">WhatsApp +57 301 237 0047</a></p>
                 </section>
             </div>
 
